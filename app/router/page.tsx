@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { NetworkCharts, NetworkVerdict } from "@/components/NetworkCharts";
 import { Icon } from "@/components/Icon";
-import { bandLabel, connectionLabels, rate, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { bandLabel, byName, connectionLabels, rate, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 export default function RouterPage() {
   const { key, status, problem, askKey } = useRouterStatus();
   const d = status?.data;
   const age = status ? Math.max(0, Math.round((Date.now() - new Date(status.updatedAt).getTime()) / 1000)) : null;
   const history = d?.history ?? [];
-  const max = Math.max(1, ...(d?.devices ?? []).map((x) => (x.down ?? 0) + (x.up ?? 0)));
 
   const connection = connectionLabels(d);
 
@@ -74,19 +73,13 @@ export default function RouterPage() {
         <section className="panel">
           <header className="panel-head">
             <h2>接続端末</h2>
-            <span className="panel-sub">{d?.clients == null ? "" : `${d.clients} 台・`}通信量は IPv4 の通信のみ</span>
+            <span className="panel-sub">{d?.clients == null ? "" : `${d.clients} 台`}</span>
           </header>
           <ul className="panel-body rt-devices">
-            {(d?.devices ?? []).map((x, i) => (
+            {byName(d?.devices).map((x, i) => (
               <li key={i}>
                 <span className="rt-name">{x.name}</span>
                 <span className="muted">{bandLabel(x.band)}</span>
-                <span className="rt-bar">
-                  <i style={{ width: `${(100 * ((x.down ?? 0) + (x.up ?? 0))) / max}%` }} />
-                </span>
-                <span>
-                  ↓{rate(x.down).join(" ")} ↑{rate(x.up).join(" ")}
-                </span>
               </li>
             ))}
           </ul>

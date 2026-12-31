@@ -136,7 +136,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nc-verdict .nc-target b { font-size: inherit; color: var(--ink); }
 .nc-good { --c: var(--good); }
 .nc-bad { --c: var(--serious); }
-.np-note { margin: 0 0 -6px; font-size: 11px; color: var(--muted); }
 .np-devices { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 60px; overflow-y: auto; font-size: 12px; scrollbar-width: thin; }
 .np-devices li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 3px 0; }
 .np-devices li span:last-child { white-space: nowrap; }
@@ -526,10 +525,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rt-table table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 .rt-table th, .rt-table td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .rt-devices { list-style: none; margin: 0; }
-.rt-devices li { display: grid; grid-template-columns: minmax(0, 14em) 7em 1fr 14em; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.rt-devices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .rt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rt-bar { height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
-.rt-bar i { display: block; height: 100%; background: var(--accent); }
-@media (max-width: 900px) {
-  .rt-devices li { grid-template-columns: 1fr 1fr; }
-}
