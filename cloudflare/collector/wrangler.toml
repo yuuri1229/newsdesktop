@@ -1,0 +1,14 @@
+name = "newsdesktop-collector"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 毎分ニュースを収集
+[triggers]
+crons = ["* * * * *"]
+
+[[r2_buckets]]
+binding = "DATA"
+bucket_name = "newsdesktop-data"
+
+[observability]
+enabled = true

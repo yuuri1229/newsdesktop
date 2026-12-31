@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(300px, 0.85fr) 2fr minmax(320px, 1fr);
+  grid-template-columns: minmax(300px, 0.85fr) 1.5fr 1.5fr;
   gap: 10px;
   padding: 10px;
   min-height: 0;
@@ -210,32 +210,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .news-list .src { font-size: 10.5px; color: var(--muted); white-space: nowrap; max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
 .badge-new { display: inline-block; font-size: 9.5px; font-weight: 700; color: #fff; background: var(--new); border-radius: 3px; padding: 0 4px; margin-right: 6px; vertical-align: 1px; }
 
-/* ---- ライブ映像 ---- */
-.live-panel { flex: 1; }
-.live-mute-all { display: inline-flex; align-items: center; gap: 3px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-size: 11px; color: var(--ink); }
-.live-mute-all.muted { color: var(--muted); cursor: default; }
-.live-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; padding: 8px; }
-.live-tile { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-radius: 8px; overflow: hidden; background: #000; outline: 2px solid transparent; outline-offset: -2px; }
-.live-tile.audible { outline-color: #d4a017; }
-.live-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 8px; background: var(--panel-2); font-size: 12px; min-width: 0; }
-.live-group { flex: none; font-size: 10px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
-.live-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.live-lag { margin-left: auto; flex: none; font-size: 11px; color: #d4a017; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.live-lag.ok { color: var(--down); font-weight: 700; }
-.live-btn { flex: none; display: inline-grid; place-items: center; width: 26px; height: 24px; background: none; border: 0; border-radius: 4px; color: var(--muted); padding: 0; }
-.live-btn:hover { background: var(--panel); color: var(--ink); }
-.live-btn.on { color: #d4a017; }
-.live-video { position: relative; flex: 1; min-height: 0; }
-.live-player, .live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.live-lag.off { color: var(--muted); }
-.live-alt { flex: none; font-size: 10px; font-weight: 700; color: #d4a017; border: 1px solid #d4a017; border-radius: 3px; padding: 0 4px; cursor: help; }
-.live-offline { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; text-align: center; color: #bbb; font-size: 12px; background: repeating-linear-gradient(135deg, #0c0f14 0 12px, #11151c 12px 24px); }
-.live-offline b { font-size: 18px; color: #e5e7eb; letter-spacing: 0.1em; }
-.live-offline p { margin: 0; }
-.live-error { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center; color: #ccc; font-size: 12px; background: #000; }
-.live-error p { margin: 0; }
-.live-error a { color: var(--accent); }
-
 /* ---- 速報テロップ ---- */
 .ticker { display: flex; align-items: stretch; height: 36px; background: var(--ticker-bg); color: var(--ticker-ink); overflow: hidden; }
 .ticker-tag { flex: none; display: grid; place-items: center; padding: 0 14px; background: var(--new); color: #fff; font-weight: 800; letter-spacing: 0.1em; font-size: 13px; }
@@ -292,14 +266,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .col > .panel { max-height: none; }
   .news .panel-body { max-height: 420px; }
   .ticker { position: sticky; bottom: 0; }
-}
-@media (max-width: 1100px) {
-  .live-grid { grid-template-rows: none; grid-auto-rows: auto; }
-  .live-video { aspect-ratio: 16 / 9; flex: none; }
-}
-@media (max-width: 520px) {
-  .live-grid { grid-template-columns: 1fr; }
-  .topbar-loc { display: none; }
 }
 
 /* ---- ページ間リンク ---- */
@@ -476,4 +442,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .topbar { gap: 10px; flex-wrap: wrap; }
   .topbar h1 { font-size: 15px; }
   .st-hourly .panel-head { flex-wrap: wrap; }
+}
+
+/* ---- ネットワーク ---- */
+.rt-tile { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
+.rt-tile span { width: 100%; font-size: 12px; color: var(--muted); }
+.rt-tile b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.rt-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rt-devices { list-style: none; margin: 0; }
+.rt-devices li { display: grid; grid-template-columns: minmax(0, 14em) 7em 1fr 11em; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.rt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-bar { height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
+.rt-bar i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 900px) {
+  .rt-charts { grid-template-columns: 1fr; }
+  .rt-devices li { grid-template-columns: 1fr 1fr; }
 }

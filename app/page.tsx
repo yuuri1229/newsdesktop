@@ -6,15 +6,15 @@ import { AlertControl, AlertPopups, notify } from "@/components/BreakingAlerts";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
-import { LivePanel } from "@/components/LivePanel";
 import { NewsPanel } from "@/components/NewsPanel";
+import { RouterStatus } from "@/components/RouterStatus";
 import { Ticker } from "@/components/Ticker";
 import { WeatherPanel } from "@/components/WeatherPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
 import { fmtValue, useLatestSpeed } from "@/lib/speedtest";
 
-const NEWS_INTERVAL = 2 * 60 * 1000;
+const NEWS_INTERVAL = (Number(process.env.NEXT_PUBLIC_POLL_SECONDS) || 120) * 1000;
 
 export default function Home() {
   const place = usePlace();
@@ -81,6 +81,7 @@ export default function Home() {
           <Icon name="speed" size={16} /> スピードテスト
           {speed?.down != null && <span className="nav-btn-val">↓{fmtValue(speed.down, "Mbps")} Mbps</span>}
         </Link>
+        <RouterStatus />
         <AlertControl settings={alertSettings} update={updateAlertSettings} onTest={testAlert} />
         <button
           className="fs-btn"
@@ -98,10 +99,9 @@ export default function Home() {
           <WeatherPanel place={place} />
         </div>
         <div className="col col-mid">
-          <LivePanel />
+          <NewsPanel title="国内ニュース" sub="Yahoo!ニュース" feed={domestic} className="grow-1" />
         </div>
         <div className="col col-right">
-          <NewsPanel title="国内ニュース" sub="Yahoo!ニュース" feed={domestic} className="grow-1" />
           <NewsPanel title="国際ニュース" sub="Yahoo!ニュース" feed={world} className="grow-1" />
         </div>
       </main>
