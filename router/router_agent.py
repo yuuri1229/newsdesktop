@@ -143,7 +143,7 @@ def setup():
         sys.exit("https:// で始まる URL を入力してください")
     CONFIG.write_text(json.dumps({"router": router, "url": worker + "/router-status.json"}), encoding="utf-8")
     keyring.set_password(SERVICE, "router", getpass.getpass("ルーターの管理パスワード: "))
-    keyring.set_password(SERVICE, "token", getpass.getpass("送信用の合言葉 (INGEST_TOKEN): "))
+    keyring.set_password(SERVICE, "token", getpass.getpass("送信用の合言葉 (INGEST_TOKEN): ").strip())
     print("保存しました。次は: python router_agent.py test")
 
 
