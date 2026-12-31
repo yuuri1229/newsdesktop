@@ -1,0 +1,37 @@
+name: Deploy Cloudflare Worker
+
+# 収集処理を Cloudflare Workers に公開する。シークレット未設定の場合は何もしない。
+on:
+  push:
+    branches: [main, claude/personal-data-realtime-app-cvzdof]
+    paths: [cloudflare/collector/**, scripts/core.mjs, lib/streams.json, .github/workflows/worker.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: cloudflare/collector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create bucket if missing
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx -y wrangler@4 r2 bucket info newsdesktop-data || npx -y wrangler@4 r2 bucket create newsdesktop-data
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx -y wrangler@4 deploy

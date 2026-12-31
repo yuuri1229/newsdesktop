@@ -6,21 +6,15 @@ GitHub Actions の定期実行は数時間空くことがあるため、収集�
 Cron (毎分) → Worker → R2 → Worker の URL → ブラウザ (GitHub Pages)
 ```
 
-## 公開手順
+## 公開手順 (ブラウザだけで完了)
 
-`cloudflare/collector` で実行します。R2 の利用開始には Cloudflare 側で支払い方法の登録が必要です。
-
-```bash
-npx wrangler login
-```
-
-```bash
-npx wrangler r2 bucket create newsdesktop-data
-```
-
-```bash
-npx wrangler deploy
-```
+1. Cloudflare のアカウントを作り、R2 を有効にする (支払い方法の登録が必要)
+2. Workers & Pages を一度開き、`workers.dev` のサブドメインを決める
+3. API トークンを「Edit Cloudflare Workers」テンプレートで作り、アカウント ID を控える
+4. GitHub の Settings → Secrets and variables → Actions → **Secrets** に
+   `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を登録する
+5. この変更をマージする。Actions の `Deploy Cloudflare Worker` が公開する
+   (マージ後に登録した場合は Run workflow で実行する)
 
 ## 画面の接続先を切り替える
 
