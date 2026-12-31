@@ -26,9 +26,14 @@ export async function routerStatus(request, env) {
     if (!input || typeof input !== "object") return reply(400, '{"error":"bad request"}');
     // 決めた項目だけを保存する (MAC や IP アドレスは受け付けない)
     const numbers = (source, keys) => Object.fromEntries(keys.map((k) => [k, Number.isFinite(source?.[k]) ? source[k] : null]));
+    // 接続方式は短い英数字の名前だけを受け付ける (アドレスは入らない)
+    const text = (value) => (typeof value === "string" && /^[A-Za-z0-9 _+\/-]{1,24}$/.test(value) ? value : null);
     const list = (value, max) => (Array.isArray(value) ? value.slice(-max) : []);
     const data = {
       ...numbers(input, FIELDS),
+      ipv4Type: text(input.ipv4Type),
+      ipv6Type: text(input.ipv6Type),
+      ipv6Enabled: typeof input.ipv6Enabled === "boolean" ? input.ipv6Enabled : null,
       devices: list(input.devices, 50).map((d) => ({
         name: String(d?.name ?? "").slice(0, 40),
         band: String(d?.band ?? "").slice(0, 16),

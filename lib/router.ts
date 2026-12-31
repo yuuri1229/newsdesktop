@@ -18,6 +18,9 @@ export type RouterData = {
     wanUptime: number | null;
     ping: number | null;
     jitter: number | null;
+    ipv4Type?: string | null;
+    ipv6Type?: string | null;
+    ipv6Enabled?: boolean | null;
     loss: number | null;
     /** バイト/秒 */
     down: number | null;
@@ -26,6 +29,34 @@ export type RouterData = {
     history: { t: number; ping: number | null; jitter: number | null; down: number | null; up: number | null; clients: number | null }[];
   };
 };
+
+// ルーターが返す接続方式の名前を読みやすくする。知らない名前はそのまま表示する。
+const IPV4: Record<string, string> = {
+  dhcp: "DHCP",
+  static: "固定IP",
+  pppoe: "PPPoE",
+  v6plus: "v6プラス (IPv4 over IPv6)",
+  ocn: "OCNバーチャルコネクト (IPv4 over IPv6)",
+  dslite: "DS-Lite (IPv4 over IPv6)",
+  "ds-lite": "DS-Lite (IPv4 over IPv6)",
+  mape: "MAP-E (IPv4 over IPv6)",
+  "map-e": "MAP-E (IPv4 over IPv6)",
+};
+const IPV6: Record<string, string> = {
+  dhcpv6: "DHCPv6",
+  slaac: "SLAAC",
+  static: "固定IP",
+  pppoev6: "PPPoE",
+  passthrough: "パススルー",
+};
+
+export function connectionLabels(data: RouterData["data"] | undefined) {
+  const name = (table: Record<string, string>, value?: string | null) => (value ? table[value.toLowerCase()] ?? value : "—");
+  return {
+    ipv4: name(IPV4, data?.ipv4Type),
+    ipv6: data?.ipv6Enabled === false ? "無効" : name(IPV6, data?.ipv6Type),
+  };
+}
 
 /** バイト/秒を表示用の [値, 単位] にする。1 Mbps 未満は kbps。 */
 export function rate(bytesPerSec: number | null | undefined): [string, string] {

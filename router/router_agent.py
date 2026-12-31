@@ -93,6 +93,22 @@ def step(message):
         print(message, file=sys.stderr, flush=True)
 
 
+def connection(router):
+    """インターネットの接続方式。方式の名前だけを返し、IP アドレスは送らない。"""
+    result = {"ipv4Type": None, "ipv6Type": None, "ipv6Enabled": None}
+    try:
+        result["ipv4Type"] = router.get_ipv4_status().wan_ipv4_conntype or None
+    except Exception:
+        pass
+    try:
+        ipv6 = router.get_ipv6_status()
+        result["ipv6Enabled"] = ipv6.wan_ipv6_enabled
+        result["ipv6Type"] = ipv6.wan_ipv6_conntype or None
+    except Exception:
+        pass
+    return result
+
+
 def read_router(config):
     from tplinkrouterc6u import TplinkRouterProvider
 
@@ -104,7 +120,9 @@ def read_router(config):
     router.authorize()
     try:
         step("4/4 状態を読み取り中")
-        return summarize(router.get_status())
+        data = summarize(router.get_status())
+        data.update(connection(router))
+        return data
     finally:
         router.logout()
 

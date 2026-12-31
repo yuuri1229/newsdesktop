@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LineChart } from "@/components/speed/charts";
 import { Icon } from "@/components/Icon";
-import { rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { connectionLabels, rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 const num = (v: number | null, digits = 0) => (v === null ? "—" : v.toFixed(digits));
 
@@ -18,6 +18,8 @@ export default function RouterPage() {
   const max = Math.max(1, ...(d?.devices ?? []).map((x) => (x.down ?? 0) + (x.up ?? 0)));
 
   const traffic = rateScale(history.flatMap((p) => [p.down, p.up]));
+
+  const connection = connectionLabels(d);
 
   const chart = (title: string, unit: string, series: Parameters<typeof LineChart>[0]["series"]) => (
     <div className="panel">
@@ -77,6 +79,9 @@ export default function RouterPage() {
             ))}
           </div>
         </section>
+        <p className="rt-conn">
+          接続方式　IPv4: <b>{connection.ipv4}</b>　IPv6: <b>{connection.ipv6}</b>
+        </p>
         <section className="rt-charts">
           {chart("遅延とゆらぎ", "ms", [
             { label: "遅延", color: "var(--series-1)", values: history.map((p) => p.ping) },

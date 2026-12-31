@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LineChart } from "@/components/speed/charts";
-import { rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { connectionLabels, rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 const num = (v: number | null | undefined, digits = 0) => (v == null ? "—" : v.toFixed(digits));
 
@@ -20,6 +20,8 @@ export function NetworkPanel() {
 
   const traffic = rateScale(history.flatMap((p) => [p.down, p.up]));
 
+  const connection = connectionLabels(d);
+
   const chart = (title: string, series: Parameters<typeof LineChart>[0]["series"], unit: string) => (
     <div className="np-chart">
       <p className="sub-h">
@@ -31,7 +33,7 @@ export function NetworkPanel() {
           </span>
         ))}
       </p>
-      <LineChart times={times} series={series} from={from} to={to} gapMs={120_000} unit={unit} fmt={(v) => v.toFixed(1)} height={110} />
+      <LineChart times={times} series={series} from={from} to={to} gapMs={120_000} unit={unit} fmt={(v) => v.toFixed(1)} height={130} />
     </div>
   );
 
@@ -51,6 +53,11 @@ export function NetworkPanel() {
         </span>
       </header>
       <div className="panel-body np-body">
+        <p className="np-conn">
+          IPv4: <b>{connection.ipv4}</b>
+          <br />
+          IPv6: <b>{connection.ipv6}</b>
+        </p>
         <dl className="np-stats">
           {[
             ["遅延", num(d?.ping), "ms"],
@@ -79,7 +86,9 @@ export function NetworkPanel() {
           {(d?.devices ?? []).map((x, i) => (
             <li key={i}>
               <span>{x.name}</span>
-              <span className="muted">{x.band.replace("host_", "").replace("iot_", "IoT ").replace("guest_", "ゲスト ")}</span>
+              <span className="muted">
+                {x.band.replace("host_", "").replace("iot_", "IoT ").replace("guest_", "ゲスト ")}　↓{rate(x.down).join(" ")}
+              </span>
             </li>
           ))}
         </ul>
