@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LineChart } from "@/components/speed/charts";
 import { Icon } from "@/components/Icon";
-import { mbps, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 const num = (v: number | null, digits = 0) => (v === null ? "—" : v.toFixed(digits));
 
@@ -16,6 +16,8 @@ export default function RouterPage() {
   const to = times.at(-1) ?? 0;
   const from = Math.min(times[0] ?? to, to - 10 * 60_000);
   const max = Math.max(1, ...(d?.devices ?? []).map((x) => (x.down ?? 0) + (x.up ?? 0)));
+
+  const traffic = rateScale(history.flatMap((p) => [p.down, p.up]));
 
   const chart = (title: string, unit: string, series: Parameters<typeof LineChart>[0]["series"]) => (
     <div className="panel">
@@ -39,8 +41,8 @@ export default function RouterPage() {
   const tiles: [string, string, string][] = [
     ["遅延", num(d?.ping ?? null), "ms"],
     ["ゆらぎ", num(d?.jitter ?? null, 1), "ms"],
-    ["下り", num(mbps(d?.down ?? null), 1), "Mbps"],
-    ["上り", num(mbps(d?.up ?? null), 1), "Mbps"],
+    ["下り", ...rate(d?.down)],
+    ["上り", ...rate(d?.up)],
     ["接続端末", num(d?.clients ?? null), "台"],
   ];
 
@@ -80,9 +82,9 @@ export default function RouterPage() {
             { label: "遅延", color: "var(--series-1)", values: history.map((p) => p.ping) },
             { label: "ゆらぎ", color: "var(--series-2)", values: history.map((p) => p.jitter) },
           ])}
-          {chart("通信量（全端末の合計）", "Mbps", [
-            { label: "下り", color: "var(--series-1)", values: history.map((p) => mbps(p.down)) },
-            { label: "上り", color: "var(--series-2)", values: history.map((p) => mbps(p.up)) },
+          {chart("通信量（全端末の合計）", traffic.unit, [
+            { label: "下り", color: "var(--series-1)", values: history.map((p) => traffic.scale(p.down)) },
+            { label: "上り", color: "var(--series-2)", values: history.map((p) => traffic.scale(p.up)) },
           ])}
         </section>
         <section className="panel">
@@ -98,7 +100,9 @@ export default function RouterPage() {
                 <span className="rt-bar">
                   <i style={{ width: `${(100 * ((x.down ?? 0) + (x.up ?? 0))) / max}%` }} />
                 </span>
-                <span>↓{num(mbps(x.down), 1)} ↑{num(mbps(x.up), 1)}</span>
+                <span>
+                  ↓{rate(x.down).join(" ")} ↑{rate(x.up).join(" ")}
+                </span>
               </li>
             ))}
           </ul>

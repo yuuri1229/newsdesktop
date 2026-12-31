@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LineChart } from "@/components/speed/charts";
-import { mbps, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 const num = (v: number | null | undefined, digits = 0) => (v == null ? "—" : v.toFixed(digits));
 
@@ -17,6 +17,8 @@ export function NetworkPanel() {
   const times = history.map((p) => p.t);
   const to = times.at(-1) ?? 0;
   const from = Math.min(times[0] ?? to, to - 10 * 60_000);
+
+  const traffic = rateScale(history.flatMap((p) => [p.down, p.up]));
 
   const chart = (title: string, series: Parameters<typeof LineChart>[0]["series"], unit: string) => (
     <div className="np-chart">
@@ -53,8 +55,8 @@ export function NetworkPanel() {
           {[
             ["遅延", num(d?.ping), "ms"],
             ["ゆらぎ", num(d?.jitter, 1), "ms"],
-            ["下り", num(mbps(d?.down ?? null), 1), "Mbps"],
-            ["上り", num(mbps(d?.up ?? null), 1), "Mbps"],
+            ["下り", ...rate(d?.down)],
+            ["上り", ...rate(d?.up)],
             ["接続", num(d?.clients), "台"],
           ].map(([label, value, unit]) => (
             <div key={label}>
@@ -69,10 +71,10 @@ export function NetworkPanel() {
           { label: "遅延", color: "var(--series-1)", values: history.map((p) => p.ping) },
           { label: "ゆらぎ", color: "var(--series-2)", values: history.map((p) => p.jitter) },
         ], "ms")}
-        {chart("通信量 (Mbps)", [
-          { label: "下り", color: "var(--series-1)", values: history.map((p) => mbps(p.down)) },
-          { label: "上り", color: "var(--series-2)", values: history.map((p) => mbps(p.up)) },
-        ], "Mbps")}
+        {chart(`通信量 (${traffic.unit})`, [
+          { label: "下り", color: "var(--series-1)", values: history.map((p) => traffic.scale(p.down)) },
+          { label: "上り", color: "var(--series-2)", values: history.map((p) => traffic.scale(p.up)) },
+        ], traffic.unit)}
         <ul className="np-devices">
           {(d?.devices ?? []).map((x, i) => (
             <li key={i}>
