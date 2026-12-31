@@ -1,7 +1,7 @@
-// 自宅の PC (router/router_agent.py) から送られるルーターの状態を受け取り、返す。
+// 自宅の Mac (router/router_agent.py) から送られるルーターの状態を受け取り、返す。
 // 送信には INGEST_TOKEN、閲覧には VIEW_KEY が必要 (どちらも Worker のシークレット)。
 const KEY = "router-status.json";
-const FIELDS = ["clients", "wired", "wifi", "guest", "cpu", "mem", "wanUptime"];
+const FIELDS = ["clients", "wired", "wifi", "guest", "cpu", "mem", "wanUptime", "ping", "jitter", "loss", "down", "up"];
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "authorization",
@@ -24,8 +24,18 @@ export async function routerStatus(request, env) {
     if (!authorized(request, env.INGEST_TOKEN)) return reply(401, '{"error":"unauthorized"}');
     const input = await request.json().catch(() => null);
     if (!input || typeof input !== "object") return reply(400, '{"error":"bad request"}');
-    // 決めた数値項目だけを保存する (機器名や MAC アドレスは受け付けない)
-    const data = Object.fromEntries(FIELDS.map((k) => [k, Number.isFinite(input[k]) ? input[k] : null]));
+    // 決めた項目だけを保存する (MAC や IP アドレスは受け付けない)
+    const numbers = (source, keys) => Object.fromEntries(keys.map((k) => [k, Number.isFinite(source?.[k]) ? source[k] : null]));
+    const list = (value, max) => (Array.isArray(value) ? value.slice(-max) : []);
+    const data = {
+      ...numbers(input, FIELDS),
+      devices: list(input.devices, 50).map((d) => ({
+        name: String(d?.name ?? "").slice(0, 40),
+        band: String(d?.band ?? "").slice(0, 16),
+        ...numbers(d, ["down", "up"]),
+      })),
+      history: list(input.history, 120).map((p) => numbers(p, ["t", "ping", "jitter", "down", "up", "clients"])),
+    };
     await env.DATA.put(KEY, JSON.stringify({ updatedAt: new Date().toISOString(), data }));
     return reply(200, '{"ok":true}');
   }

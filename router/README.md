@@ -4,6 +4,10 @@
 BE450 → Mac (30 秒ごとに読み取り) → Cloudflare Worker → News Desktop
 ```
 
+表示するもの: 遅延・ゆらぎ、全端末の通信量、接続端末の一覧 (名前・帯域・通信量)、直近 1 時間のグラフ。
+端末名は閲覧用の合言葉がないと見られません。MAC アドレスと IP アドレスは送りません。
+通信量の単位 (バイト/秒とみなしています) と、BE450 が端末ごとの値を返すかは実機で未確認です。
+
 ## 1. Worker に合言葉を 2 つ登録する
 
 Cloudflare の画面で Workers & Pages → `newsdesktop-collector` → Settings → Variables and Secrets を開き、
@@ -43,7 +47,7 @@ python3 -m venv .venv
 
 ## 4. 画面で表示する
 
-News Desktop のヘッダーの「📶 ルーター表示を設定」を押して `VIEW_KEY` を入力します
+News Desktop のヘッダーの「📶 ネットワーク」を開き、「合言葉を入力」で `VIEW_KEY` を入力します
 (GitHub の変数 `DATA_BASE` を設定してデプロイした場合だけ表示されます)。
 
 ログは `~/.newsdesktop-router/agent.log` です。

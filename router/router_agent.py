@@ -5,7 +5,8 @@
   python router_agent.py test    # 読み取った内容を表示するだけ (送信しない)
   python router_agent.py         # 送り続ける
   python router_agent.py install # Mac: ログイン時に自動で始める (uninstall で解除)
-送るのは台数・使用率・稼働時間だけで、機器名・MAC・IP アドレスは送らない。
+送るのは台数・使用率・稼働時間・遅延・通信量と端末名。MAC・IP アドレスは送らない。
+端末名は閲覧用の合言葉がないと見られない。
 """
 
 import getpass
@@ -13,10 +14,12 @@ import json
 import logging
 import os
 import plistlib
+import socket
 import subprocess
 import sys
 import time
 import urllib.request
+from collections import deque
 from pathlib import Path
 
 import keyring
@@ -35,8 +38,45 @@ def percent(value):
     return round(value * 100 if value <= 1 else value)
 
 
+def measure(host="1.1.1.1", port=443, count=5):
+    """TCP 接続にかかる時間で遅延を測る。戻り値は (平均ms, ゆらぎms, 失敗率%)。"""
+    times = []
+    for _ in range(count):
+        start = time.perf_counter()
+        try:
+            with socket.create_connection((host, port), timeout=2):
+                times.append((time.perf_counter() - start) * 1000)
+        except OSError:
+            pass
+    loss = round(100 * (count - len(times)) / count)
+    if not times:
+        return None, None, loss
+    jitter = sum(abs(a - b) for a, b in zip(times, times[1:])) / max(1, len(times) - 1)
+    return round(sum(times) / len(times), 1), round(jitter, 1), loss
+
+
+def total(devices, key):
+    values = [d[key] for d in devices if d[key] is not None]
+    return sum(values) if values else None
+
+
 def summarize(status):
+    devices = [
+        {
+            "name": (d.hostname or "名前なし")[:40],
+            "band": d.type.value,
+            # ルーターが返す値は「バイト/秒」とみなす (実機で要確認)
+            "down": d.down_speed,
+            "up": d.up_speed,
+        }
+        for d in status.devices
+        if d.active
+    ]
+    devices.sort(key=lambda d: (d["down"] or 0) + (d["up"] or 0), reverse=True)
     return {
+        "devices": devices[:50],
+        "down": total(devices, "down"),
+        "up": total(devices, "up"),
         "clients": status.clients_total,
         "wired": status.wired_total,
         "wifi": status.wifi_clients_total,
@@ -56,6 +96,17 @@ def read_router(config):
         return summarize(router.get_status())
     finally:
         router.logout()
+
+
+HISTORY = deque(maxlen=120)  # 30 秒 x 120 = 直近 1 時間
+
+
+def collect(config):
+    data = read_router(config)
+    data["ping"], data["jitter"], data["loss"] = measure()
+    HISTORY.append({"t": int(time.time() * 1000), **{k: data[k] for k in ("ping", "jitter", "down", "up", "clients")}})
+    data["history"] = list(HISTORY)
+    return data
 
 
 def send(config, data):
@@ -122,14 +173,14 @@ def main():
     if command == "install":
         return install()
     if command == "test":
-        print(json.dumps(read_router(config), ensure_ascii=False, indent=2))
+        print(json.dumps(collect(config), ensure_ascii=False, indent=2))
         return
     if command != "run":
         sys.exit("使えるのは setup / test / install / uninstall です")
     logging.basicConfig(filename=HOME / "agent.log", level=logging.INFO, format="%(asctime)s %(message)s")
     while True:
         try:
-            send(config, read_router(config))
+            send(config, collect(config))
         except Exception as e:  # 失敗しても次の回で再試行する
             logging.warning("failed: %s: %s", type(e).__name__, e)
         time.sleep(INTERVAL)  # 成功は記録しない (30 秒ごとなのでログが増え続けるため)

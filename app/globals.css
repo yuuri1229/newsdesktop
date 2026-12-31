@@ -443,3 +443,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .topbar h1 { font-size: 15px; }
   .st-hourly .panel-head { flex-wrap: wrap; }
 }
+
+/* ---- ネットワーク ---- */
+.rt-tile { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
+.rt-tile span { width: 100%; font-size: 12px; color: var(--muted); }
+.rt-tile b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.rt-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rt-devices { list-style: none; margin: 0; }
+.rt-devices li { display: grid; grid-template-columns: minmax(0, 14em) 7em 1fr 11em; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.rt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-bar { height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
+.rt-bar i { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 900px) {
+  .rt-charts { grid-template-columns: 1fr; }
+  .rt-devices li { grid-template-columns: 1fr 1fr; }
+}
