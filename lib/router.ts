@@ -9,6 +9,9 @@ const INTERVAL = 15_000;
 /** これより古い値は「停止中」とみなす [秒] (送信は 30 秒ごと) */
 export const STALE_S = 180;
 
+/** ping値・ジッターの計測先。router/router_agent.py の measure() と合わせる */
+export const PING_TARGET = { name: "Cloudflare DNS", address: "1.1.1.1:443", method: "TCP計測" };
+
 export type RouterData = {
   updatedAt: string;
   data: {
