@@ -6,7 +6,7 @@
   python router_agent.py test    # 読み取った内容を表示するだけ (送信しない)
   python router_agent.py         # 送り続ける
   python router_agent.py install # Mac: ログイン時に自動で始める (uninstall で解除)
-送るのは台数・使用率・稼働時間・遅延・通信量と端末名。MAC・IP アドレスは送らない。
+送るのは台数・使用率・稼働時間・遅延・この Mac の通信量と端末名。MAC・IP アドレスは送らない。
 端末名は閲覧用の合言葉がないと見られない。
 登録した自宅のルーターにつながっているときだけ、ルーターにログインして送信する。
 """
@@ -60,17 +60,12 @@ def measure(host="1.1.1.1", port=443, count=5):
     return round(sum(times) / len(times), 1), round(jitter, 1), loss
 
 
-def total(devices, key):
-    values = [d[key] for d in devices if d[key] is not None]
-    return sum(values) if values else None
-
-
 def summarize(status):
     devices = [
         {
             "name": (d.hostname or "名前なし")[:40],
             "band": d.type.value,
-            # ルーターが返す値は「バイト/秒」とみなす (実機で要確認)
+            # BE450 が返す値は実際より小さい。端末どうしの比較の目安として送る
             "down": d.down_speed,
             "up": d.up_speed,
         }
@@ -80,8 +75,6 @@ def summarize(status):
     devices.sort(key=lambda d: (d["down"] or 0) + (d["up"] or 0), reverse=True)
     return {
         "devices": devices[:50],
-        "down": total(devices, "down"),
-        "up": total(devices, "up"),
         "clients": status.clients_total,
         "wired": status.wired_total,
         "wifi": status.wifi_clients_total,
@@ -182,12 +175,46 @@ def read_router(config):
         router.logout()
 
 
+TRAFFIC = {}  # 前回の読み取り: {"time": 時刻, "bytes": {インターフェース: (受信, 送信)}}
+
+
+def traffic():
+    """この Mac の有線・Wi-Fi の通信量を、前回の呼び出しからの平均で返す (受信, 送信) [バイト/秒]。
+
+    BE450 が返す通信量は正しくないため、Mac 自身のカウンターを使う。家の中の機器どうしの通信も含む。
+    """
+    try:
+        out = subprocess.run(["/usr/sbin/netstat", "-ibn"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None, None
+    now, counters = time.time(), {}
+    for line in out.splitlines():
+        # 列の最後は … Ibytes Opkts Oerrs Obytes Coll
+        if re.match(r"en\d+\s.*<Link#", line):
+            cols = line.split()
+            counters[cols[0]] = (int(cols[-5]), int(cols[-2]))
+    last = dict(TRAFFIC)
+    TRAFFIC.update(time=now, bytes=counters)
+    # 最初の 1 回と、スリープなどで間が空いた後は、平均が意味を持たないので出さない
+    if not last or not 0 < now - last["time"] <= 180:
+        return None, None
+    result = []
+    for i in (0, 1):
+        # カウンターが 0 に戻った場合や、つなぎ直した直後のものは数えない
+        moved = [counters[n][i] - last["bytes"][n][i] for n in counters if n in last["bytes"]]
+        result.append(round(sum(max(0, m) for m in moved) / (now - last["time"])))
+    return tuple(result)
+
+
 HISTORY = deque(maxlen=120)  # 30 秒 x 120 = 直近 1 時間
 
 
 def collect(config):
+    if not TRAFFIC:
+        traffic()
     data = read_router(config)
     data["ping"], data["jitter"], data["loss"] = measure()
+    data["down"], data["up"] = traffic()
     HISTORY.append({"t": int(time.time() * 1000), **{k: data[k] for k in ("ping", "jitter", "down", "up", "clients")}})
     data["history"] = list(HISTORY)
     return data

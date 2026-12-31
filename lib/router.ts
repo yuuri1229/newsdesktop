@@ -25,7 +25,7 @@ export type RouterData = {
     ipv6Type?: string | null;
     ipv6Enabled?: boolean | null;
     loss: number | null;
-    /** バイト/秒 */
+    /** この Mac の通信量 [バイト/秒]。約 30 秒間の平均 */
     down: number | null;
     up: number | null;
     devices: { name: string; band: string; down: number | null; up: number | null }[];
