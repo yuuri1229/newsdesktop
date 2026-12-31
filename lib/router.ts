@@ -44,17 +44,26 @@ const IPV4: Record<string, string> = {
 };
 const IPV6: Record<string, string> = {
   dhcpv6: "DHCPv6",
+  dhcp6c: "DHCPv6",
   slaac: "SLAAC",
   static: "固定IP",
   pppoev6: "PPPoE",
   passthrough: "パススルー",
 };
 
+// IPv4 over IPv6 のサービスは IPv6 IPoE の回線で動く
+const OVER_IPOE = ["v6plus", "ocn", "dslite", "ds-lite", "mape", "map-e"];
+
 export function connectionLabels(data: RouterData["data"] | undefined) {
   const name = (table: Record<string, string>, value?: string | null) => (value ? table[value.toLowerCase()] ?? value : "—");
   return {
     ipv4: name(IPV4, data?.ipv4Type),
-    ipv6: data?.ipv6Enabled === false ? "無効" : name(IPV6, data?.ipv6Type),
+    ipv6:
+      data?.ipv6Enabled === false
+        ? "無効"
+        : OVER_IPOE.includes(data?.ipv4Type?.toLowerCase() ?? "")
+          ? `IPoE (${name(IPV6, data?.ipv6Type)})`
+          : name(IPV6, data?.ipv6Type),
   };
 }
 
