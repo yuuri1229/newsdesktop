@@ -204,7 +204,7 @@ def main():
     if command == "install":
         return install()
     if command == "speeds":
-        return speeds(load_config())
+        return speeds(config)
     if command == "test":
         step("開始します")
         print(json.dumps(collect(config), ensure_ascii=False, indent=2))
