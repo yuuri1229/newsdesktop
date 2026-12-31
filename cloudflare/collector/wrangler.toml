@@ -2,7 +2,7 @@ name = "newsdesktop-collector"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# 毎分: ニュース / 5 分ごと: 配信状態
+# 毎分: ニュース / 5 分ごと: 配信状態 (1 本ずつ順番)
 [triggers]
 crons = ["* * * * *", "*/5 * * * *"]
 
