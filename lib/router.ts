@@ -87,6 +87,11 @@ export function bandLabel(band: string) {
     .replace("wired", "有線");
 }
 
+/** 端末一覧の順番が更新のたびに変わらないよう、名前順にする。 */
+export function byName(devices: RouterData["data"]["devices"] = []) {
+  return [...devices].sort((a, b) => a.name.localeCompare(b.name, "ja") || a.band.localeCompare(b.band));
+}
+
 /** グラフ用。全体の最大値に合わせて単位をそろえる。 */
 export function rateScale(values: (number | null)[]) {
   const max = Math.max(0, ...values.map((v) => v ?? 0));

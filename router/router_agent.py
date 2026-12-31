@@ -65,7 +65,7 @@ def summarize(status):
         {
             "name": (d.hostname or "名前なし")[:40],
             "band": d.type.value,
-            # BE450 が返す値は実際より小さい。端末どうしの比較の目安として送る
+            # BE450 は IPv4 の通信だけを数え、IPv6 は含めない
             "down": d.down_speed,
             "up": d.up_speed,
         }
@@ -181,7 +181,7 @@ TRAFFIC = {}  # 前回の読み取り: {"time": 時刻, "bytes": {インター�
 def traffic():
     """この Mac の有線・Wi-Fi の通信量を、前回の呼び出しからの平均で返す (受信, 送信) [バイト/秒]。
 
-    BE450 が返す通信量は正しくないため、Mac 自身のカウンターを使う。家の中の機器どうしの通信も含む。
+    BE450 は IPv6 の通信を数えないため、Mac 自身のカウンターを使う。家の中の機器どうしの通信も含む。
     """
     try:
         out = subprocess.run(["/usr/sbin/netstat", "-ibn"], capture_output=True, text=True, timeout=5).stdout

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { NetworkCharts, NetworkVerdict } from "@/components/NetworkCharts";
-import { bandLabel, connectionLabels, rate, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { bandLabel, byName, connectionLabels, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 /** デスクトップに表示するネットワークの要約。詳しくは /router/ */
 export function NetworkPanel() {
@@ -40,12 +40,10 @@ export function NetworkPanel() {
           IPv6: <b>{connection.ipv6}</b>
         </p>
         <ul className="np-devices">
-          {(d?.devices ?? []).map((x, i) => (
+          {byName(d?.devices).map((x, i) => (
             <li key={i}>
               <span>{x.name}</span>
-              <span className="muted">
-                {bandLabel(x.band)}　↓{rate(x.down).join(" ")}
-              </span>
+              <span className="muted">{bandLabel(x.band)}</span>
             </li>
           ))}
         </ul>
