@@ -128,13 +128,16 @@ def speeds(config):
     router.authorize()
     try:
         for count in range(6):
-            status = router.get_status()
-            rows = [
-                (i, d.type.value, d.down_speed, d.up_speed, d.traffic_usage)
-                for i, d in enumerate(status.devices)
-                if d.down_speed or d.up_speed or d.traffic_usage
-            ]
-            print(f"{count + 1}/6 (番号, 帯域, down, up, 累計):", rows, flush=True)
+            try:
+                status = router.get_status()
+                rows = [
+                    (i, d.type.value, d.down_speed, d.up_speed, d.traffic_usage)
+                    for i, d in enumerate(status.devices)
+                    if d.down_speed or d.up_speed or d.traffic_usage
+                ]
+                print(f"{count + 1}/6 (番号, 帯域, down, up, 累計):", rows, flush=True)
+            except Exception as e:
+                print(f"{count + 1}/6 読み取り失敗: {type(e).__name__}", flush=True)
             time.sleep(5)
     finally:
         router.logout()
