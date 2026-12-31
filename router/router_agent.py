@@ -87,12 +87,23 @@ def summarize(status):
     }
 
 
+def step(message):
+    """test のときだけ、どこまで進んだかを表示する。"""
+    if len(sys.argv) > 1 and sys.argv[1] == "test":
+        print(message, file=sys.stderr, flush=True)
+
+
 def read_router(config):
     from tplinkrouterc6u import TplinkRouterProvider
 
-    router = TplinkRouterProvider.get_client(config["router"], keyring.get_password(SERVICE, "router"))
+    step("1/4 キーチェーンからパスワードを読み込み中 (許可の画面が出たら「常に許可」)")
+    password = keyring.get_password(SERVICE, "router")
+    step(f"2/4 ルーター {config['router']} に接続中 (1〜2分かかることがあります)")
+    router = TplinkRouterProvider.get_client(config["router"], password)
+    step("3/4 ログイン中")
     router.authorize()
     try:
+        step("4/4 状態を読み取り中")
         return summarize(router.get_status())
     finally:
         router.logout()
@@ -173,6 +184,7 @@ def main():
     if command == "install":
         return install()
     if command == "test":
+        step("開始します")
         print(json.dumps(collect(config), ensure_ascii=False, indent=2))
         return
     if command != "run":
