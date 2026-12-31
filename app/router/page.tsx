@@ -74,7 +74,7 @@ export default function RouterPage() {
         <section className="panel">
           <header className="panel-head">
             <h2>接続端末</h2>
-            <span className="panel-sub">{d?.clients == null ? "" : `${d.clients} 台・`}通信量の多い順（ルーターの値。実際より小さく出ます）</span>
+            <span className="panel-sub">{d?.clients == null ? "" : `${d.clients} 台・`}通信量はルーターの値（実際より小さめ）</span>
           </header>
           <ul className="panel-body rt-devices">
             {(d?.devices ?? []).map((x, i) => (
