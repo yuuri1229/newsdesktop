@@ -48,8 +48,8 @@ export default function RouterPage() {
                       <th>時刻</th>
                       <th>ping値</th>
                       <th>ジッター</th>
-                      <th>下り</th>
-                      <th>上り</th>
+                      <th>下り (Mac)</th>
+                      <th>上り (Mac)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -74,7 +74,7 @@ export default function RouterPage() {
         <section className="panel">
           <header className="panel-head">
             <h2>接続端末</h2>
-            <span className="panel-sub">{d?.clients == null ? "" : `${d.clients} 台・`}通信量の多い順</span>
+            <span className="panel-sub">{d?.clients == null ? "" : `${d.clients} 台・`}通信量はルーターの値（実際より小さめ）</span>
           </header>
           <ul className="panel-body rt-devices">
             {(d?.devices ?? []).map((x, i) => (

@@ -55,8 +55,8 @@ function Charts({ history, rowHeight = 72, stale = false }: Props) {
   const rows: Row[] = [
     { label: "ping値", hint: "応答時間", color: "var(--series-1)", values: points.map((p) => p.ping), floor: 20, unit: "ms", show: ms, scale: (v) => v },
     { label: "ジッター", hint: "ばらつき", color: "var(--series-1)", values: points.map((p) => p.jitter), floor: 10, unit: "ms", show: ms, scale: (v) => v },
-    { label: "下り", hint: "受信", color: "var(--series-2)", values: points.map((p) => p.down), ...bytes },
-    { label: "上り", hint: "送信", color: "var(--series-2)", values: points.map((p) => p.up), ...bytes },
+    { label: "下り", hint: "Mac の受信", color: "var(--series-2)", values: points.map((p) => p.down), ...bytes },
+    { label: "上り", hint: "Mac の送信", color: "var(--series-2)", values: points.map((p) => p.up), ...bytes },
   ];
 
   const at = hover === null ? points.length - 1 : Math.min(hover, points.length - 1);
