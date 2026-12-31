@@ -33,6 +33,8 @@ jobs:
           # collect.yml が保存するデータの取得元
           NEXT_PUBLIC_DATA_BASE: ${{ vars.DATA_BASE || format('https://raw.githubusercontent.com/{0}/data', github.repository) }}
           # DATA_BASE (Cloudflare 版) を使う場合は画面の読み込みを 30 秒間隔にする
+          # ルーターの状態表示は Cloudflare 版 (DATA_BASE) を使う場合だけ出る
+          NEXT_PUBLIC_ROUTER_URL: ${{ vars.DATA_BASE && format('{0}/router-status.json', vars.DATA_BASE) || '' }}
           NEXT_PUBLIC_POLL_SECONDS: ${{ vars.DATA_BASE && '30' || '' }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
