@@ -78,7 +78,9 @@ async function reverseGeocode(lat: number, lon: number): Promise<{ pref: string;
   const g = await fetchJson<Geo>(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ja`,
   );
-  return { pref: g.principalSubdivision ?? "", city: g.city || g.locality || "" };
+  const pref = g.principalSubdivision ?? "";
+  // 東京 23 区では city にも都道府県名が入ることがあるので、重ならない方 (区名) を使う
+  return { pref, city: [g.city, g.locality].find((name) => name && name !== pref) ?? "" };
 }
 
 /** ブラウザの位置情報から現在地を求める。拒否時は前回値 → 東京駅付近。 */
@@ -91,6 +93,8 @@ export function usePlace(): Place {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) cached = JSON.parse(raw) as Place;
+      // 以前保存した「東京都 東京都」を重ねて表示しない
+      if (cached && cached.city === cached.pref) cached = { ...cached, city: "" };
     } catch {}
     if (cached) setPlace({ ...cached, status: "locating" });
 
