@@ -42,6 +42,7 @@ def percent(value):
     return round(value * 100 if value <= 1 else value)
 
 
+# 計測先を変えたら、画面の表示 (lib/router.ts の PING_TARGET) も変える
 def measure(host="1.1.1.1", port=443, count=5):
     """TCP 接続にかかる時間で遅延を測る。戻り値は (平均ms, ゆらぎms, 失敗率%)。"""
     times = []

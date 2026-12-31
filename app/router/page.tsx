@@ -46,8 +46,8 @@ export default function RouterPage() {
                   <thead>
                     <tr>
                       <th>時刻</th>
-                      <th>遅延</th>
-                      <th>ゆらぎ</th>
+                      <th>ping値</th>
+                      <th>ジッター</th>
                       <th>下り</th>
                       <th>上り</th>
                     </tr>
