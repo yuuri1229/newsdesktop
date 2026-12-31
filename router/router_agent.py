@@ -2,11 +2,13 @@
 
 使い方:
   python router_agent.py setup   # 最初に 1 回。設定を入力する
+  python router_agent.py home    # 自宅のルーターを登録し直す (自宅で実行)
   python router_agent.py test    # 読み取った内容を表示するだけ (送信しない)
   python router_agent.py         # 送り続ける
   python router_agent.py install # Mac: ログイン時に自動で始める (uninstall で解除)
 送るのは台数・使用率・稼働時間・遅延・通信量と端末名。MAC・IP アドレスは送らない。
 端末名は閲覧用の合言葉がないと見られない。
+登録した自宅のルーターにつながっているときだけ、ルーターにログインして送信する。
 """
 
 import getpass
@@ -14,10 +16,12 @@ import json
 import logging
 import os
 import plistlib
+import re
 import socket
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from collections import deque
 from pathlib import Path
@@ -109,7 +113,46 @@ def connection(router):
     return result
 
 
+class NotHome(Exception):
+    """自宅のルーターにつながっていない。"""
+
+
+def router_mac(url):
+    """同じネットワーク内にあるルーターの MAC アドレスを調べる。パスワードは送らない。見つからなければ None。"""
+    parts = urllib.parse.urlsplit(url)
+    try:
+        ip = socket.gethostbyname(parts.hostname)
+        # 一度つないで、Mac にルーターの MAC アドレスを調べさせる
+        socket.create_connection((ip, parts.port or (443 if parts.scheme == "https" else 80)), timeout=3).close()
+        out = subprocess.run(["/usr/sbin/arp", "-n", ip], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    # インターネットの先や VPN 越しの相手は ARP に載らないので、ここで None になる
+    found = re.search(r" at ((?:[0-9a-f]{1,2}:){5}[0-9a-f]{1,2}) ", out, re.IGNORECASE)
+    # Mac は「0:1a:…」のように先頭の 0 を省くのでそろえる
+    return ":".join(part.zfill(2) for part in found[1].lower().split(":")) if found else None
+
+
+def check_home(config):
+    """登録した自宅のルーターでなければ、パスワードを使う前に止める。"""
+    if not config.get("home"):
+        raise NotHome("自宅のルーターが未登録です。自宅で python router_agent.py home を実行してください")
+    if router_mac(config["router"]) != config["home"]:
+        raise NotHome("自宅のルーターにつながっていません")
+
+
+def register_home(config):
+    if input("今、自宅のネットワークにつながっていますか？ [y/N]: ").strip().lower() != "y":
+        sys.exit("登録しませんでした。自宅で実行してください")
+    mac = router_mac(config["router"])
+    if not mac:
+        sys.exit("ルーターが見つかりません。VPN を切り、ルーターのアドレスを確認してください")
+    CONFIG.write_text(json.dumps({**config, "home": mac}), encoding="utf-8")
+    print("自宅のルーターを登録しました")
+
+
 def read_router(config):
+    check_home(config)
     from tplinkrouterc6u import TplinkRouterProvider
 
     step("1/4 キーチェーンからパスワードを読み込み中 (許可の画面が出たら「常に許可」)")
@@ -151,6 +194,7 @@ def numbers_only(item):
 
 def speeds(config):
     """通信量の調査用。ルーターが返す値をそのまま表示する (端末名・MAC・IP は出さない)。"""
+    check_home(config)
     from tplinkrouterc6u import TplinkRouterProvider
 
     router = TplinkRouterProvider.get_client(config["router"], keyring.get_password(SERVICE, "router"))
@@ -197,9 +241,11 @@ def setup():
     worker = input("Worker の URL (https://....workers.dev): ").strip().rstrip("/")
     if not worker.startswith("https://"):
         sys.exit("https:// で始まる URL を入力してください")
-    CONFIG.write_text(json.dumps({"router": router, "url": worker + "/router-status.json"}), encoding="utf-8")
+    config = {"router": router, "url": worker + "/router-status.json"}
+    CONFIG.write_text(json.dumps(config), encoding="utf-8")
     keyring.set_password(SERVICE, "router", getpass.getpass("ルーターの管理パスワード: "))
     keyring.set_password(SERVICE, "token", getpass.getpass("送信用の合言葉 (INGEST_TOKEN): ").strip())
+    register_home(config)
     print("保存しました。次は: python router_agent.py test")
 
 
@@ -237,20 +283,34 @@ def main():
     if not CONFIG.exists():
         sys.exit("先に python router_agent.py setup を実行してください")
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    if command == "home":
+        return register_home(config)
     if command == "install":
         return install()
     if command == "speeds":
-        return speeds(config)
+        try:
+            return speeds(config)
+        except NotHome as e:
+            sys.exit(str(e))
     if command == "test":
         step("開始します")
-        print(json.dumps(collect(config), ensure_ascii=False, indent=2))
+        try:
+            print(json.dumps(collect(config), ensure_ascii=False, indent=2))
+        except NotHome as e:
+            sys.exit(str(e))
         return
     if command != "run":
-        sys.exit("使えるのは setup / test / install / uninstall です")
+        sys.exit("使えるのは setup / home / test / speeds / install / uninstall です")
     logging.basicConfig(filename=HOME / "agent.log", level=logging.INFO, format="%(asctime)s %(message)s")
+    away = None
     while True:
         try:
             send(config, collect(config))
+            away = None
+        except NotHome as e:  # 外出中。同じ理由は一度だけ記録する
+            if str(e) != away:
+                away = str(e)
+                logging.info(away)
         except Exception as e:  # 失敗しても次の回で再試行する
             logging.warning("failed: %s: %s", type(e).__name__, e)
         time.sleep(INTERVAL)  # 成功は記録しない (30 秒ごとなのでログが増え続けるため)
