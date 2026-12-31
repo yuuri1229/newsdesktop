@@ -136,6 +136,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nc-verdict .nc-target b { font-size: inherit; color: var(--ink); }
 .nc-good { --c: var(--good); }
 .nc-bad { --c: var(--serious); }
+.np-note { margin: 0 0 -6px; font-size: 11px; color: var(--muted); }
 .np-devices { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 60px; overflow-y: auto; font-size: 12px; scrollbar-width: thin; }
 .np-devices li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 3px 0; }
 .np-devices li span:last-child { white-space: nowrap; }

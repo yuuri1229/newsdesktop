@@ -39,6 +39,7 @@ export function NetworkPanel() {
           <br />
           IPv6: <b>{connection.ipv6}</b>
         </p>
+        <p className="np-note">端末ごとの通信量（IPv4 の通信のみ）</p>
         <ul className="np-devices">
           {(d?.devices ?? []).map((x, i) => (
             <li key={i}>
