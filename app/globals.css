@@ -142,6 +142,89 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .np-devices li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grow-1 { flex: 1; }
 
+/* ---- 防災 ---- */
+.disaster { flex: none; max-height: 62%; }
+.disaster .panel-body { display: flex; flex-direction: column; gap: 8px; }
+.dz-alerting { border-color: var(--warn); }
+.dz-verdict { --c: var(--muted); display: flex; align-items: center; gap: 10px; padding: 7px 11px; border-radius: 8px; background: color-mix(in srgb, var(--c) 15%, transparent); }
+.dz-verdict > .icon { color: var(--c); }
+.dz-verdict b { font-size: 18px; margin-right: 6px; }
+.dz-verdict small { font-size: 12px; color: var(--ink-2); display: block; }
+.dz-good { --c: var(--good); }
+.dz-warn { --c: var(--warn); border-left: 5px solid var(--c); }
+.dz-serious { --c: var(--down); border-left: 5px solid var(--c); }
+.dz-crit { --c: #b45cff; border-left: 5px solid var(--c); background: color-mix(in srgb, var(--c) 26%, transparent); }
+.dz-row { display: grid; grid-template-columns: 8.2em minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; border-top: 1px solid var(--line); padding-top: 7px; }
+.dz-row .muted { white-space: nowrap; }
+.dz-row small { color: var(--muted); font-size: 12px; }
+.dz-quake { background: none; border: 0; padding: 0; text-align: left; }
+.dz-quake:hover { color: var(--accent); }
+.dz-src { margin: 0; font-size: 11px; color: var(--muted); }
+.dz-scale { display: inline-block; min-width: 2.6em; text-align: center; border-radius: 5px; font-weight: 800; padding: 1px 6px; margin-right: 6px; background: var(--sc); color: var(--sc-ink); }
+.dz-max { margin: 0; border-radius: 10px; padding: 6px 14px; text-align: center; font-size: 11px; font-weight: 700; background: var(--sc); color: var(--sc-ink); white-space: nowrap; }
+.dz-max b { display: block; font-size: 32px; line-height: 1.1; }
+.dz-focus { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.dz-focus h3 { margin: 0 0 3px; font-size: 16px; }
+.dz-focus p:not(.dz-max) { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.dz-focus p:not(.dz-max) b { color: var(--ink); font-size: 15px; }
+.dz-local { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
+.dz-local .icon { color: var(--accent); }
+.dz-local .dz-scale { margin: 0; }
+.dz-local small { font-size: 12px; color: var(--muted); }
+.dz-areas { list-style: none; margin: 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 5px; }
+.dz-test { font-size: 13px; padding: 0 9px; border: 1px dashed var(--warn); border-radius: 10px; }
+
+/* 震度の色。数字も必ず一緒に出す */
+.sc-0 { --sc: var(--qm-land); --sc-ink: var(--ink); }
+.sc-10 { --sc: #5a6675; --sc-ink: #fff; }
+.sc-20 { --sc: #4f7fb8; --sc-ink: #fff; }
+.sc-30 { --sc: #2f6fd6; --sc-ink: #fff; }
+.sc-40 { --sc: #fae696; --sc-ink: #111; }
+.sc-45, .sc-46 { --sc: #ff9d00; --sc-ink: #111; }
+.sc-50 { --sc: #f26a00; --sc-ink: #111; }
+.sc-55 { --sc: #e3262b; --sc-ink: #fff; }
+.sc-60 { --sc: #a50021; --sc-ink: #fff; }
+.sc-70 { --sc: #7a1fa2; --sc-ink: #fff; }
+
+.qp-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.55); display: grid; place-items: center; padding: 12px; }
+.qp { position: relative; width: min(980px, 100%); max-height: 100%; overflow: auto; background: var(--panel); border: 2px solid var(--warn); border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.qp > header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.qp > header > .icon { color: var(--warn); }
+.qp > header h2 { font-size: 19px; margin: 0; }
+.qp > header .nav-btn { margin-left: auto; font-size: 14px; padding: 5px 14px 5px 10px; }
+.qp:hover .alert-timer { animation-play-state: paused; }
+.qp .alert-timer { position: sticky; display: block; }
+.qp-body { display: grid; grid-template-columns: minmax(0, 1fr) 310px; }
+.qp-map { position: relative; --qm-sea: #dfe9f2; --qm-land: #b9c3cc; background: var(--qm-sea); }
+.qp-legend { position: absolute; right: 10px; bottom: 8px; display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--ink-2); }
+.qp-legend .dz-scale { margin: 0; min-width: 2em; }
+.qp-info { padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+.qp-info .dz-max { font-size: 13px; padding: 8px; }
+.qp-info .dz-max b { font-size: 46px; }
+.qp-info dl { margin: 0; display: grid; grid-template-columns: 5em 1fr; gap: 6px 8px; align-items: center; }
+.qp-info dt { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.qp-info dd { margin: 0; font-weight: 700; font-size: 18px; }
+.qp-tsunami { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); }
+.qm { display: block; width: 100%; max-height: calc(100dvh - 100px); }
+.qm-pref { fill: var(--sc); stroke: var(--qm-sea); stroke-width: 0.8; }
+.qm-south .qm-pref { stroke: var(--sc); }
+.qm-frame { fill: var(--qm-sea); stroke: var(--muted); }
+.qm-note { font-size: 9px; fill: var(--ink-2); }
+.qm-here { fill: #fff; stroke: #0b0e13; stroke-width: 2.6; paint-order: stroke; }
+.qm-ring { fill: none; stroke: #ff3b41; stroke-width: 1.6; }
+.qm-x, .qm-x-edge { stroke: #e5262d; stroke-width: 4.2; stroke-linecap: round; }
+.qm-x-edge { stroke: #fff; stroke-width: 7; }
+.qm-lead { stroke: var(--ink); fill: none; }
+.qm-label rect { fill: #c9181f; }
+.qm-label text { fill: #fff; font-size: 11px; text-anchor: middle; }
+@media (prefers-color-scheme: dark) {
+  .qp-map { --qm-sea: #0d1722; --qm-land: #2b3441; }
+}
+@media (max-width: 760px) {
+  .qp-body { grid-template-columns: 1fr; }
+  .disaster { max-height: none; }
+}
+
 /* ---- パネル ---- */
 .panel {
   background: var(--panel);
@@ -335,6 +418,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .col > .panel { max-height: none; }
   .news .panel-body { max-height: 420px; }
   .np-devices { flex: none; max-height: 200px; }
+  .disaster { max-height: none; }
   .ticker { position: sticky; bottom: 0; }
 }
 

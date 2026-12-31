@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
 import { AlertControl, AlertPopups, notify } from "@/components/BreakingAlerts";
+import { DisasterPanel } from "@/components/DisasterPanel";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
@@ -11,8 +13,14 @@ import { NetworkPanel } from "@/components/NetworkPanel";
 import { Ticker } from "@/components/Ticker";
 import { WeatherPanel } from "@/components/WeatherPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
+import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
+import { useWarnings } from "@/lib/warnings";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
 import { fmtValue, useLatestSpeed } from "@/lib/speedtest";
+
+// 地図のデータが大きいので別ファイルに分け、地震のときに待たせないよう起動後に読み込んでおく
+const importPopup = () => import("@/components/QuakePopup").then((m) => m.QuakePopup);
+const QuakePopup = dynamic(importPopup, { ssr: false });
 
 const NEWS_INTERVAL = (Number(process.env.NEXT_PUBLIC_POLL_SECONDS) || 120) * 1000;
 
@@ -63,6 +71,36 @@ export default function Home() {
     ]);
   };
 
+  // ---- 防災 ----
+  const quakes = useQuakes();
+  const warnings = useWarnings(place);
+  const [testing, setTesting] = useState(false);
+  const popup = useQuakePopup(
+    quakes.data,
+    { enabled: alertSettings.popup, minScale: alertSettings.quakeMin },
+    (q, tsunami) =>
+      notify(
+        [
+          {
+            id: `quake-${q.key}`,
+            kind: "速報",
+            category: "地震",
+            title: `${tsunami ? `${TSUNAMI[tsunami.grade].label} ` : ""}${q.hypocenter?.name ?? "震源は調査中"} 最大震度${scaleLabel(q.maxScale)}`,
+            link: "https://www.jma.go.jp/bosai/map.html#contents=earthquake_map",
+            date: q.time,
+            source: "気象庁",
+          },
+        ],
+        alertSettings,
+      ),
+  );
+  useEffect(() => {
+    importPopup().catch(() => {});
+  }, []);
+  const sample = useMemo(() => (testing ? sampleQuake(place) : null), [testing, place]);
+  // 本物の地震を優先する
+  const shown = popup.quake ?? sample;
+
   return (
     <div className="app">
       <header className="topbar">
@@ -81,7 +119,7 @@ export default function Home() {
           <Icon name="speed" size={16} /> スピードテスト
           {speed?.down != null && <span className="nav-btn-val">↓{fmtValue(speed.down, "Mbps")} Mbps</span>}
         </Link>
-        <AlertControl settings={alertSettings} update={updateAlertSettings} onTest={testAlert} />
+        <AlertControl settings={alertSettings} update={updateAlertSettings} onTest={testAlert} onTestQuake={() => setTesting(true)} />
         <button
           className="fs-btn"
           onClick={() =>
@@ -101,6 +139,7 @@ export default function Home() {
           <NewsPanel title="国内ニュース" sub="Yahoo!ニュース" feed={domestic} className="grow-1" />
         </div>
         <div className="col col-right">
+          <DisasterPanel quakes={quakes} warnings={warnings} place={place} onShowMap={popup.show} />
           <NewsPanel title="国際ニュース" sub="Yahoo!ニュース" feed={world} className="grow-1" />
         </div>
         <NetworkPanel />
@@ -108,6 +147,18 @@ export default function Home() {
 
       <Ticker items={tickerItems} />
       <AlertPopups alerts={alerts} onDismiss={(id) => setAlerts((prev) => prev.filter((a) => a.id !== id))} />
+      {shown && (
+        <QuakePopup
+          key={shown.key}
+          quake={shown}
+          tsunami={quakes.data?.tsunami ?? null}
+          place={place}
+          onClose={(byHand) => {
+            setTesting(false);
+            popup.close(byHand);
+          }}
+        />
+      )}
     </div>
   );
 }

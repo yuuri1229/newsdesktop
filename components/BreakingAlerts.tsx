@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { audioReady, playChime, unlockAudio, type Alert, type AlertSettings } from "@/lib/alerts";
+import { scaleLabel } from "@/lib/quake";
 
 const hm = (d: Date | null) =>
   d ? d.toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }) : "";
 
 const POPUP_MS = 30_000;
 const MAX_POPUPS = 4;
+/** 地震の地図を出す震度の選択肢 */
+const QUAKE_MINS = [10, 20, 30, 40, 45, 50];
 
 /** 画面右上に積み重なる速報ポップアップ。ホバー中は自動で消えない。 */
 export function AlertPopups({ alerts, onDismiss }: { alerts: Alert[]; onDismiss: (id: string) => void }) {
@@ -60,10 +63,12 @@ export function AlertControl({
   settings,
   update,
   onTest,
+  onTestQuake,
 }: {
   settings: AlertSettings;
   update: (p: Partial<AlertSettings>) => void;
   onTest: () => void;
+  onTestQuake: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [soundOk, setSoundOk] = useState(false);
@@ -144,10 +149,30 @@ export function AlertControl({
             デスクトップ通知（別タブ表示中）
           </label>
           {perm === "denied" && <p className="alert-note">ブラウザで通知がブロックされています</p>}
+          <label>
+            地震の地図を出す震度
+            <select value={settings.quakeMin} onChange={(e) => update({ quakeMin: Number(e.target.value) })}>
+              {QUAKE_MINS.map((s) => (
+                <option key={s} value={s}>
+                  {scaleLabel(s)}以上
+                </option>
+              ))}
+            </select>
+          </label>
           <p className="alert-note">対象: Yahoo!ニュース主要トピックスの新着と、「速報」を含む見出し</p>
           <button className="alert-test" onClick={onTest}>
             <Icon name="play_arrow" size={16} />
             テスト通知
+          </button>
+          <button
+            className="alert-test"
+            onClick={() => {
+              setOpen(false);
+              onTestQuake();
+            }}
+          >
+            <Icon name="earthquake" size={16} />
+            地震の地図をテスト表示
           </button>
         </div>
       )}

@@ -5,11 +5,11 @@ import type { NewsItem } from "./rss";
 
 export type AlertKind = "速報" | "主要";
 export type Alert = NewsItem & { id: string; kind: AlertKind; category: string };
-export type AlertSettings = { sound: boolean; popup: boolean; desktop: boolean; volume: number };
+export type AlertSettings = { sound: boolean; popup: boolean; desktop: boolean; volume: number; /** 地震の地図を出す最小の震度 (P2P地震情報の値) */ quakeMin: number };
 
 const SETTINGS_KEY = "newsdesktop:alert-settings";
 const SEEN_KEY = "newsdesktop:alert-seen";
-const DEFAULT_SETTINGS: AlertSettings = { sound: true, popup: true, desktop: false, volume: 0.6 };
+const DEFAULT_SETTINGS: AlertSettings = { sound: true, popup: true, desktop: false, volume: 0.6, quakeMin: 30 };
 /** これより古い記事は「新着」とみなさない */
 const MAX_AGE_MS = 60 * 60 * 1000;
 const SEEN_LIMIT = 400;
