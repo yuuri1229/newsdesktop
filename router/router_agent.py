@@ -120,6 +120,26 @@ def collect(config):
     return data
 
 
+def speeds(config):
+    """通信量の調査用。ルーターが返す値をそのまま表示する (端末名・MAC・IP は出さない)。"""
+    from tplinkrouterc6u import TplinkRouterProvider
+
+    router = TplinkRouterProvider.get_client(config["router"], keyring.get_password(SERVICE, "router"))
+    router.authorize()
+    try:
+        for count in range(6):
+            status = router.get_status()
+            rows = [
+                (i, d.type.value, d.down_speed, d.up_speed, d.traffic_usage)
+                for i, d in enumerate(status.devices)
+                if d.down_speed or d.up_speed or d.traffic_usage
+            ]
+            print(f"{count + 1}/6 (番号, 帯域, down, up, 累計):", rows, flush=True)
+            time.sleep(5)
+    finally:
+        router.logout()
+
+
 def send(config, data):
     request = urllib.request.Request(
         config["url"],
@@ -183,6 +203,8 @@ def main():
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     if command == "install":
         return install()
+    if command == "speeds":
+        return speeds(load_config())
     if command == "test":
         step("開始します")
         print(json.dumps(collect(config), ensure_ascii=False, indent=2))
