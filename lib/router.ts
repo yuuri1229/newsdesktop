@@ -27,7 +27,20 @@ export type RouterData = {
   };
 };
 
-export const mbps = (bytesPerSec: number | null) => (bytesPerSec === null ? null : (bytesPerSec * 8) / 1_000_000);
+/** バイト/秒を表示用の [値, 単位] にする。1 Mbps 未満は kbps。 */
+export function rate(bytesPerSec: number | null | undefined): [string, string] {
+  if (bytesPerSec == null) return ["—", "kbps"];
+  const kbps = (bytesPerSec * 8) / 1000;
+  return kbps < 1000 ? [kbps.toFixed(1), "kbps"] : [(kbps / 1000).toFixed(1), "Mbps"];
+}
+
+/** グラフ用。全体の最大値に合わせて単位をそろえる。 */
+export function rateScale(values: (number | null)[]) {
+  const max = Math.max(0, ...values.map((v) => v ?? 0));
+  const unit = max * 8 < 1_000_000 ? "kbps" : "Mbps";
+  const div = unit === "kbps" ? 1000 : 1_000_000;
+  return { unit, scale: (v: number | null) => (v === null ? null : (v * 8) / div) };
+}
 
 export function useRouterStatus() {
   const [key, setKey] = useState("");
