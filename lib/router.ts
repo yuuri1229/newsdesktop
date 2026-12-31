@@ -74,6 +74,16 @@ export function rate(bytesPerSec: number | null | undefined): [string, string] {
   return kbps < 1000 ? [kbps.toFixed(1), "kbps"] : [(kbps / 1000).toFixed(1), "Mbps"];
 }
 
+/** ルーターが返す帯域名 (host_5g など) を読みやすくする。 */
+export function bandLabel(band: string) {
+  return band
+    .replace("host_", "")
+    .replace("iot_", "IoT ")
+    .replace("guest_", "ゲスト ")
+    .replace(/(\d)g(?:_?(\d))?/, (_, g, n) => `${g === "2" ? "2.4" : g}GHz${n ? `-${n}` : ""}`)
+    .replace("wired", "有線");
+}
+
 /** グラフ用。全体の最大値に合わせて単位をそろえる。 */
 export function rateScale(values: (number | null)[]) {
   const max = Math.max(0, ...values.map((v) => v ?? 0));

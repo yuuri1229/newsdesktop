@@ -110,14 +110,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .np-body { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 .np-conn { margin: 0; font-size: 12px; color: var(--muted); }
 .np-conn b { color: var(--ink); }
-.np-stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; }
-.np-stats div { min-width: 0; }
-.np-stats dt { font-size: 11px; color: var(--muted); }
-.np-stats dd { margin: 0; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.np-stats b { font-size: 24px; line-height: 1.2; }
-.np-chart { min-width: 0; flex: none; }
-.np-chart .sub-h { margin: 0 0 2px; white-space: nowrap; }
-.np-chart .chart { min-height: 0; }
+.nc { container-type: inline-size; min-width: 0; flex: none; outline: none; }
+.nc:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.nc-caption { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.nc-caption b { color: var(--ink); }
+.nc-grid { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 6px; }
+.nc-label { display: flex; flex-direction: column; justify-content: center; font-size: 12px; line-height: 1.25; white-space: nowrap; color: var(--ink-2); }
+.nc-label b { color: var(--ink); }
+.nc-label small { font-size: 10.5px; color: var(--muted); }
+.nc-label i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.nc-value b { font-size: 22px; line-height: 1.15; }
+.nc-plots { min-width: 0; touch-action: pan-y; cursor: crosshair; }
+.nc-plots svg { display: block; overflow: visible; }
+@container (max-width: 310px) {
+  .nc .nc-grid { grid-template-columns: 92px minmax(0, 1fr); }
+  .nc-label span small { display: none; }
+}
+.nc-empty { margin: 0; padding: 24px 0; text-align: center; font-size: 12px; color: var(--muted); }
+.nc-verdict { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; padding: 6px 10px; border-radius: 8px; --c: var(--muted); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.nc-verdict span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--c); color: #0b0e13; }
+.nc-verdict b { font-size: 16px; }
+.nc-verdict small { font-size: 11.5px; color: var(--ink-2); }
+.nc-good { --c: var(--good); }
+.nc-warn { --c: var(--warn); }
+.nc-bad { --c: var(--serious); }
 .np-devices { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 60px; overflow-y: auto; font-size: 12px; scrollbar-width: thin; }
 .np-devices li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 3px 0; }
 .np-devices li span:last-child { white-space: nowrap; }
@@ -497,18 +513,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* ---- ネットワーク ---- */
-.rt-tile { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; }
-.rt-tile span { width: 100%; font-size: 12px; color: var(--muted); }
-.rt-tile b { font-size: 34px; font-variant-numeric: tabular-nums; }
 .rt-conn { margin: 0; font-size: 13px; color: var(--muted); }
 .rt-conn b { color: var(--ink); margin-right: 12px; }
-.rt-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rt-body { display: flex; flex-direction: column; gap: 14px; }
+.rt-body .nc-grid { grid-template-columns: 150px minmax(0, 1fr); }
+.rt-body .nc-value b { font-size: 30px; }
+.rt-table summary { cursor: pointer; font-size: 12px; color: var(--ink-2); }
+.rt-table div { max-height: 320px; overflow: auto; margin-top: 6px; }
+.rt-table table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.rt-table th, .rt-table td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .rt-devices { list-style: none; margin: 0; }
 .rt-devices li { display: grid; grid-template-columns: minmax(0, 14em) 7em 1fr 14em; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .rt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rt-bar { height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
 .rt-bar i { display: block; height: 100%; background: var(--accent); }
 @media (max-width: 900px) {
-  .rt-charts { grid-template-columns: 1fr; }
   .rt-devices li { grid-template-columns: 1fr 1fr; }
 }
