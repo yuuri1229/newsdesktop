@@ -14,7 +14,7 @@ import { usePlace, usePolling } from "@/lib/hooks";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
 import { fmtValue, useLatestSpeed } from "@/lib/speedtest";
 
-const NEWS_INTERVAL = 2 * 60 * 1000;
+const NEWS_INTERVAL = (Number(process.env.NEXT_PUBLIC_POLL_SECONDS) || 120) * 1000;
 
 export default function Home() {
   const place = usePlace();
