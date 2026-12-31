@@ -120,6 +120,17 @@ def collect(config):
     return data
 
 
+def numbers_only(item):
+    """端末 1 件から数値の項目だけを残す (名前・MAC・IP などの文字列は出さない)。"""
+    hidden = ("mac", "ip", "name", "host", "ssid", "key", "serial")
+    return {
+        k: v
+        for k, v in item.items()
+        if not any(h in k.lower() for h in hidden)
+        and (isinstance(v, (int, float)) or (isinstance(v, str) and v.replace(".", "", 1).isdigit()))
+    }
+
+
 def speeds(config):
     """通信量の調査用。ルーターが返す値をそのまま表示する (端末名・MAC・IP は出さない)。"""
     from tplinkrouterc6u import TplinkRouterProvider
@@ -136,6 +147,10 @@ def speeds(config):
                     if d.down_speed or d.up_speed or d.traffic_usage
                 ]
                 print(f"{count + 1}/6 (番号, 帯域, down, up, 累計):", rows, flush=True)
+                if count in (0, 3):
+                    raw = router.request("admin/smart_network?form=game_accelerator", "operation=loadDevice")
+                    print("項目名:", sorted({k for item in raw for k in item}), flush=True)
+                    print("数値:", [numbers_only(item) for item in raw], flush=True)
             except Exception as e:
                 print(f"{count + 1}/6 読み取り失敗: {type(e).__name__}", flush=True)
             time.sleep(5)
