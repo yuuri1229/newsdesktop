@@ -15,7 +15,7 @@ const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 const M = { l: 44, r: 12, t: 10, b: 22 };
 
-function useWidth<T extends HTMLElement>() {
+export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
@@ -29,7 +29,7 @@ function useWidth<T extends HTMLElement>() {
 }
 
 /** 0 から始まるきりの良い目盛り */
-function niceTicks(max: number, count = 4): number[] {
+export function niceTicks(max: number, count = 4): number[] {
   if (!(max > 0)) return [0, 1];
   const raw = max / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
