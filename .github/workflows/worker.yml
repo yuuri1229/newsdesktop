@@ -4,7 +4,7 @@ name: Deploy Cloudflare Worker
 on:
   push:
     branches: [main, claude/personal-data-realtime-app-cvzdof]
-    paths: [cloudflare/collector/**, scripts/core.mjs, lib/streams.json, .github/workflows/worker.yml]
+    paths: [cloudflare/collector/**, scripts/core.mjs, .github/workflows/worker.yml]
   workflow_dispatch:
 
 permissions:

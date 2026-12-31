@@ -6,7 +6,6 @@ import { AlertControl, AlertPopups, notify } from "@/components/BreakingAlerts";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
-import { LivePanel } from "@/components/LivePanel";
 import { NewsPanel } from "@/components/NewsPanel";
 import { Ticker } from "@/components/Ticker";
 import { WeatherPanel } from "@/components/WeatherPanel";
@@ -98,10 +97,9 @@ export default function Home() {
           <WeatherPanel place={place} />
         </div>
         <div className="col col-mid">
-          <LivePanel />
+          <NewsPanel title="国内ニュース" sub="Yahoo!ニュース" feed={domestic} className="grow-1" />
         </div>
         <div className="col col-right">
-          <NewsPanel title="国内ニュース" sub="Yahoo!ニュース" feed={domestic} className="grow-1" />
           <NewsPanel title="国際ニュース" sub="Yahoo!ニュース" feed={world} className="grow-1" />
         </div>
       </main>

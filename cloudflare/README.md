@@ -25,4 +25,4 @@ GitHub の Settings → Secrets and variables → Actions → Variables に
 ## 公開後に確認すること
 
 - Workers のログで CPU 時間超過が出ないか (無料枠は 1 回 10ms)
-- YouTube の配信状態が `unknown` ばかりにならないか
+- Yahoo!ニュースの取得が 403 で拒否される頻度
