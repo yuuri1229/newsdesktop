@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LineChart } from "@/components/speed/charts";
-import { rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { connectionLabels, rate, rateScale, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 const num = (v: number | null | undefined, digits = 0) => (v == null ? "—" : v.toFixed(digits));
 
@@ -19,6 +19,8 @@ export function NetworkPanel() {
   const from = Math.min(times[0] ?? to, to - 10 * 60_000);
 
   const traffic = rateScale(history.flatMap((p) => [p.down, p.up]));
+
+  const connection = connectionLabels(d);
 
   const chart = (title: string, series: Parameters<typeof LineChart>[0]["series"], unit: string) => (
     <div className="np-chart">
@@ -39,7 +41,9 @@ export function NetworkPanel() {
     <section className="panel network">
       <header className="panel-head">
         <h2>ネットワーク</h2>
-        <span className="panel-sub">直近 1 時間</span>
+        <span className="panel-sub">
+          IPv4: {connection.ipv4} ／ IPv6: {connection.ipv6}
+        </span>
         <span className="panel-status">
           <span className={problem || stale ? "err" : ""}>{problem || (stale ? "情報が古いです" : "")}</span>
           <button className="nav-btn" onClick={askKey}>
