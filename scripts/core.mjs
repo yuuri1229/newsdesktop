@@ -1,4 +1,4 @@
-// ニュースの収集ロジック。GitHub Actions (collect.mjs) と
+// ニュースとトレンドの収集ロジック。GitHub Actions (collect.mjs) と
 // Cloudflare Workers (cloudflare/collector) の両方から使うため、ファイル操作は含めない。
 
 const UA = "Mozilla/5.0 (compatible; newsdesktop-collector/1.0; +https://github.com/yuuri1229/newsdesktop)";
@@ -64,7 +64,44 @@ async function feeds(sources, limit = 40) {
 const yahoo_ = (p) => `https://news.yahoo.co.jp/rss/${p}.xml`;
 const YAHOO = "Yahoo!ニュース";
 
+// ---- Google トレンドの急上昇ワード ----
+const TREND_KEEP_MS = 12 * 3600_000;
+const TREND_MAX = 30;
+
+function parseTrends(xml) {
+  return [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/g)].flatMap(([item]) => {
+    const news = [...item.matchAll(/<ht:news_item>([\s\S]*?)<\/ht:news_item>/g)]
+      .map(([, n]) => ({ title: tag(n, "ht:news_item_title"), link: tag(n, "ht:news_item_url"), source: tag(n, "ht:news_item_source") }))
+      .find((n) => n.title && /^https?:\/\//.test(n.link));
+    const d = new Date(tag(item, "pubDate"));
+    const word = tag(item, "title");
+    if (!word || isNaN(d.getTime())) return [];
+    return [{ word, traffic: parseInt(tag(item, "ht:approx_traffic").replace(/\D/g, ""), 10) || 0, date: d.toISOString(), news: news ?? null }];
+  });
+}
+
+/** フィードには新しい順に 10 件ほどしか載らないので、前回までの分とまとめて検索数の多い順に並べる */
+export function mergeTrends(fresh, previous, now = Date.now()) {
+  const words = new Map();
+  for (const t of [...(previous ?? []), ...fresh]) {
+    const old = words.get(t.word);
+    words.set(t.word, old ? { ...t, traffic: Math.max(old.traffic, t.traffic), news: t.news ?? old.news } : t);
+  }
+  return [...words.values()]
+    .filter((t) => now - new Date(t.date).getTime() < TREND_KEEP_MS)
+    .sort((a, b) => b.traffic - a.traffic || b.date.localeCompare(a.date))
+    .slice(0, TREND_MAX);
+}
+
+export const TRENDS_FILE = "trends.json";
+
+/** ファイル名 → 中身を作る関数。引数は前回保存した中身を読む関数 */
 export const NEWS_FILES = {
+  [TRENDS_FILE]: async (previous) => {
+    const fresh = parseTrends(await get("https://trends.google.com/trending/rss?geo=JP"));
+    if (!fresh.length) throw new Error("no trends");
+    return mergeTrends(fresh, await previous());
+  },
   "news-domestic.json": () =>
     feeds([
       { name: YAHOO, url: yahoo_("topics/domestic") },
