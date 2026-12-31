@@ -76,21 +76,24 @@ export function DisasterPanel({
           {quakeLost ? "取得できません" : !quakes.data ? "確認中" : (pending ?? "なし")}
         </Row>
       )}
-      {!focus && (
-        <Row icon="earthquake" label="最近の地震" side={latest && !quakeLost ? ago(latest.time) : ""}>
-          {quakeLost ? (
-            "取得できません"
-          ) : latest ? (
-            <button className="dz-quake" onClick={() => onShowMap(latest.key)} title="地図で見る">
-              <b className={`dz-scale ${scaleClass(latest.maxScale)}`}>{scaleLabel(latest.maxScale)}</b>
-              {latest.hypocenter ? `${latest.hypocenter.name}${latest.hypocenter.magnitude != null ? ` M${latest.hypocenter.magnitude.toFixed(1)}` : ""}` : "震源は調査中"}
-            </button>
-          ) : quakes.data ? (
-            "なし"
-          ) : (
-            "確認中"
-          )}
-        </Row>
+      <h3 className="dz-head">
+        <Icon name="earthquake" /> 最近の地震 <small>押すと地図</small>
+      </h3>
+      {quakeLost || !quakes.data ? (
+        <p className="dz-src">{quakeLost ? "取得できません" : "確認中"}</p>
+      ) : (
+        <ul className="dz-quakes">
+          {quakes.data.quakes.slice(0, 15).map((q) => (
+            <li key={q.key + (q.hypocenter?.name ?? "")}>
+              <button onClick={() => onShowMap(q.key)}>
+                <b className={`dz-scale ${scaleClass(q.maxScale)}`}>{scaleLabel(q.maxScale)}</b>
+                <span>{q.hypocenter?.name ?? "震源は調査中"}</span>
+                <span>{q.hypocenter?.magnitude != null && `M${q.hypocenter.magnitude.toFixed(1)}`}</span>
+                <small>{ago(q.time)}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       <p className="dz-src">出典: 気象庁・P2P地震情報（加工して表示）</p>
     </Panel>
@@ -109,7 +112,7 @@ function Verdict({ tone, icon, title, note }: { tone: string; icon: "warning" | 
   );
 }
 
-function Row({ icon, label, side, children }: { icon: "warning" | "tsunami" | "earthquake"; label: string; side: string; children: React.ReactNode }) {
+function Row({ icon, label, side, children }: { icon: "warning" | "tsunami"; label: string; side: string; children: React.ReactNode }) {
   return (
     <div className="dz-row">
       <span className="muted">

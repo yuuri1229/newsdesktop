@@ -8,9 +8,9 @@ import { DisasterPanel } from "@/components/DisasterPanel";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
-import { NewsPanel } from "@/components/NewsPanel";
 import { NetworkPanel } from "@/components/NetworkPanel";
 import { Ticker } from "@/components/Ticker";
+import { TrendsPanel } from "@/components/TrendsPanel";
 import { WeatherPanel } from "@/components/WeatherPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
@@ -136,11 +136,10 @@ export default function Home() {
           <WeatherPanel place={place} />
         </div>
         <div className="col col-mid">
-          <NewsPanel title="国内ニュース" sub="Yahoo!ニュース" feed={domestic} className="grow-1" />
+          <TrendsPanel />
         </div>
         <div className="col col-right">
           <DisasterPanel quakes={quakes} warnings={warnings} place={place} onShowMap={popup.show} />
-          <NewsPanel title="国際ニュース" sub="Yahoo!ニュース" feed={world} className="grow-1" />
         </div>
         <NetworkPanel />
       </main>
