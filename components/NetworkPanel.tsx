@@ -33,7 +33,7 @@ export function NetworkPanel() {
           </span>
         ))}
       </p>
-      <LineChart times={times} series={series} from={from} to={to} gapMs={120_000} unit={unit} fmt={(v) => v.toFixed(1)} height={110} />
+      <LineChart times={times} series={series} from={from} to={to} gapMs={120_000} unit={unit} fmt={(v) => v.toFixed(1)} height={130} />
     </div>
   );
 
@@ -41,9 +41,7 @@ export function NetworkPanel() {
     <section className="panel network">
       <header className="panel-head">
         <h2>ネットワーク</h2>
-        <span className="panel-sub">
-          IPv4: {connection.ipv4} ／ IPv6: {connection.ipv6}
-        </span>
+        <span className="panel-sub">直近 1 時間</span>
         <span className="panel-status">
           <span className={problem || stale ? "err" : ""}>{problem || (stale ? "情報が古いです" : "")}</span>
           <button className="nav-btn" onClick={askKey}>
@@ -55,6 +53,11 @@ export function NetworkPanel() {
         </span>
       </header>
       <div className="panel-body np-body">
+        <p className="np-conn">
+          IPv4: <b>{connection.ipv4}</b>
+          <br />
+          IPv6: <b>{connection.ipv6}</b>
+        </p>
         <dl className="np-stats">
           {[
             ["遅延", num(d?.ping), "ms"],
@@ -83,7 +86,9 @@ export function NetworkPanel() {
           {(d?.devices ?? []).map((x, i) => (
             <li key={i}>
               <span>{x.name}</span>
-              <span className="muted">{x.band.replace("host_", "").replace("iot_", "IoT ").replace("guest_", "ゲスト ")}</span>
+              <span className="muted">
+                {x.band.replace("host_", "").replace("iot_", "IoT ").replace("guest_", "ゲスト ")}　↓{rate(x.down).join(" ")}
+              </span>
             </li>
           ))}
         </ul>
