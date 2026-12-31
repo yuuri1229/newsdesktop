@@ -117,37 +117,48 @@ class NotHome(Exception):
     """自宅のルーターにつながっていない。"""
 
 
-def router_mac(url):
-    """同じネットワーク内にあるルーターの MAC アドレスを調べる。パスワードは送らない。見つからなければ None。"""
-    parts = urllib.parse.urlsplit(url)
+def router_macs(url):
+    """今つながっているネットワークのルーターのうち、url の相手の MAC アドレスを返す。パスワードは送らない。
+
+    arp コマンドは Python から呼ぶと何も返さないことがあるため、macOS のネットワーク設定情報 (scutil) から読む。
+    """
     try:
-        ip = socket.gethostbyname(parts.hostname)
-        # 一度つないで、Mac にルーターの MAC アドレスを調べさせる
-        socket.create_connection((ip, parts.port or (443 if parts.scheme == "https" else 80)), timeout=3).close()
-        out = subprocess.run(["/usr/sbin/arp", "-n", ip], capture_output=True, text=True, timeout=5).stdout
+        ip = re.escape(socket.gethostbyname(urllib.parse.urlsplit(url).hostname))
+        out = subprocess.run(
+            ["/usr/sbin/scutil"],
+            input="show State:/Network/Service/.*/IPv4 pattern\n",
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout
     except (OSError, subprocess.SubprocessError):
-        return None
-    # インターネットの先や VPN 越しの相手は ARP に載らないので、ここで None になる
-    found = re.search(r" at ((?:[0-9a-f]{1,2}:){5}[0-9a-f]{1,2}) ", out, re.IGNORECASE)
-    # Mac は「0:1a:…」のように先頭の 0 を省くのでそろえる
-    return ":".join(part.zfill(2) for part in found[1].lower().split(":")) if found else None
+        return []
+    macs = set()
+    for service in out.split("State:/Network/Service/")[1:]:  # 有線・Wi-Fi など接続ごと
+        mac = re.search(r"ARPResolvedHardwareAddress : ([0-9a-f:]+)", service, re.IGNORECASE)
+        if mac and re.search(rf"(?:ARPResolvedIPAddress|Router) : {ip}\s", service):
+            macs.add(":".join(part.zfill(2) for part in mac[1].lower().split(":")))
+    return sorted(macs)
 
 
 def check_home(config):
     """登録した自宅のルーターでなければ、パスワードを使う前に止める。"""
     if not config.get("home"):
         raise NotHome("自宅のルーターが未登録です。自宅で python router_agent.py home を実行してください")
-    if router_mac(config["router"]) != config["home"]:
-        raise NotHome("自宅のルーターにつながっていません")
+    macs = router_macs(config["router"])
+    if not macs:
+        raise NotHome("ルーターを確認できません (外出中、またはネットワークに未接続)")
+    if not set(macs) <= set(config["home"]):
+        raise NotHome("自宅とは別のルーターにつながっています")
 
 
 def register_home(config):
     if input("今、自宅のネットワークにつながっていますか？ [y/N]: ").strip().lower() != "y":
         sys.exit("登録しませんでした。自宅で実行してください")
-    mac = router_mac(config["router"])
-    if not mac:
+    macs = router_macs(config["router"])
+    if not macs:
         sys.exit("ルーターが見つかりません。VPN を切り、ルーターのアドレスを確認してください")
-    CONFIG.write_text(json.dumps({**config, "home": mac}), encoding="utf-8")
+    CONFIG.write_text(json.dumps({**config, "home": macs}), encoding="utf-8")
     print("自宅のルーターを登録しました")
 
 
@@ -305,6 +316,7 @@ def main():
     away = None
     while True:
         try:
+            config = json.loads(CONFIG.read_text(encoding="utf-8"))  # 登録や設定の変更をすぐ反映する
             send(config, collect(config))
             away = None
         except NotHome as e:  # 外出中。同じ理由は一度だけ記録する
