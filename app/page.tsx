@@ -7,7 +7,7 @@ import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "
 import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
 import { NewsPanel } from "@/components/NewsPanel";
-import { RouterStatus } from "@/components/RouterStatus";
+import { NetworkPanel } from "@/components/NetworkPanel";
 import { Ticker } from "@/components/Ticker";
 import { WeatherPanel } from "@/components/WeatherPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
@@ -81,7 +81,6 @@ export default function Home() {
           <Icon name="speed" size={16} /> スピードテスト
           {speed?.down != null && <span className="nav-btn-val">↓{fmtValue(speed.down, "Mbps")} Mbps</span>}
         </Link>
-        <RouterStatus />
         <AlertControl settings={alertSettings} update={updateAlertSettings} onTest={testAlert} />
         <button
           className="fs-btn"
@@ -104,6 +103,7 @@ export default function Home() {
         <div className="col col-right">
           <NewsPanel title="国際ニュース" sub="Yahoo!ニュース" feed={world} className="grow-1" />
         </div>
+        <NetworkPanel />
       </main>
 
       <Ticker items={tickerItems} />
