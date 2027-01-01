@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ROUTER_URL } from "./router";
 
 // SwitchBot の照明とプラグ。Cloudflare Worker (cloudflare/collector/home.js) を通して操作する。
-export const HOME_URL = (process.env.NEXT_PUBLIC_ROUTER_URL ?? "").replace(/router-status\.json$/, "home");
+export const HOME_URL = ROUTER_URL.replace(/router-status\.json$/, "home");
 const STORAGE = "nd-home-key";
 const INTERVAL = 30_000;
 

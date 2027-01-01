@@ -13,6 +13,7 @@ import { Ticker } from "@/components/Ticker";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
+import { ROUTER_URL } from "@/lib/router";
 import { fmtValue, useLatestSpeed } from "@/lib/speedtest";
 
 // 地図のデータが大きいので別ファイルに分け、地震のときに待たせないよう起動後に読み込んでおく
@@ -112,6 +113,11 @@ export default function Home() {
           {[place.pref, place.city].filter(Boolean).join(" ")}
           {place.status === "locating" && " 位置情報を取得中…"}
         </span>
+        {ROUTER_URL && (
+          <Link href="/router/" className="nav-btn" title="自宅の Wi-Fi の状態と接続端末">
+            <Icon name="wifi" size={16} /> Wi-Fi
+          </Link>
+        )}
         <Link href="/speedtest/" className="nav-btn" title="回線スピードテストのページを開く">
           <Icon name="speed" size={16} /> スピードテスト
           {speed?.down != null && <span className="nav-btn-val">↓{fmtValue(speed.down, "Mbps")} Mbps</span>}
