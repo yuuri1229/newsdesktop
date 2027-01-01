@@ -1,5 +1,5 @@
 # News Desktop へ自宅ネットワークの状態を 30 秒ごとに送る Home Assistant のパッケージ。設定方法は README.md。
-# 送るのは端末名・電波・台数・ping だけ。IP アドレスと MAC アドレスは送らない。
+# 送るのは端末名・電波・台数・ping・ルーターの負荷と接続時間だけ。IP アドレスと MAC アドレスは送らない。
 
 template:
   - sensor:
@@ -73,6 +73,9 @@ automation:
               'ping': number('ping', 'round_trip_time_average') | from_json,
               'jitter': number('ping', 'jitter') | from_json,
               'loss': number('ping', 'packet_loss') | from_json,
+              'cpu': number('tplink_router', 'cpu_used') | from_json,
+              'mem': number('tplink_router', 'memory_used') | from_json,
+              'wanUptime': number('tplink_router', 'wan_(ipv4_)?uptime') | from_json,
               'ipv4Type': kind | first | default(none),
               'devices': ns.devices
             } | to_json }}

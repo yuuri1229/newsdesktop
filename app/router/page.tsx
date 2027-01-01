@@ -4,7 +4,7 @@ import Link from "next/link";
 import { NetworkCharts, NetworkVerdict } from "@/components/NetworkCharts";
 import { Icon } from "@/components/Icon";
 import { LoginBox, LogoutMenu } from "@/components/Login";
-import { bandLabel, byName, connectionLabels, rate, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { bandLabel, byName, connectionLabels, duration, rate, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
 
 export default function RouterPage() {
   const { token, status, problem } = useRouterStatus();
@@ -13,6 +13,8 @@ export default function RouterPage() {
   const history = d?.history ?? [];
   const traffic = history.some((p) => p.down !== null || p.up !== null);
 
+  const load = history.some((p) => p.cpu != null || p.mem != null);
+  const uptime = duration(d?.wanUptime);
   const connection = connectionLabels(d);
   const groups = new Map<string, string[]>();
   for (const x of byName(d?.devices)) {
@@ -48,7 +50,7 @@ export default function RouterPage() {
             <section className="panel">
               <div className="panel-body rt-body">
                 <NetworkVerdict data={d} stale={age !== null && age > STALE_S} />
-                <NetworkCharts history={history} rowHeight={104} stale={age !== null && age > STALE_S} />
+                <NetworkCharts history={history} rowHeight={88} stale={age !== null && age > STALE_S} />
                 <details className="rt-table">
                   <summary>数値を表で見る</summary>
                   <div>
@@ -58,6 +60,8 @@ export default function RouterPage() {
                           <th>時刻</th>
                           <th>ping値</th>
                           <th>ジッター</th>
+                          {load && <th>CPU</th>}
+                          {load && <th>メモリ</th>}
                           {traffic && <th>下り (Mac)</th>}
                           {traffic && <th>上り (Mac)</th>}
                         </tr>
@@ -68,6 +72,8 @@ export default function RouterPage() {
                             <td>{new Date(p.t).toLocaleTimeString("ja-JP")}</td>
                             <td>{p.ping ?? "—"} ms</td>
                             <td>{p.jitter ?? "—"} ms</td>
+                            {load && <td>{p.cpu ?? "—"} %</td>}
+                            {load && <td>{p.mem ?? "—"} %</td>}
                             {traffic && <td>{rate(p.down).join(" ")}</td>}
                             {traffic && <td>{rate(p.up).join(" ")}</td>}
                           </tr>
@@ -79,9 +85,15 @@ export default function RouterPage() {
               </div>
             </section>
             <p className="rt-conn">
-              接続方式　IPv4: <b>{connection.ipv4}</b>{d?.source !== "homeassistant" && (
+              接続方式　IPv4: <b>{connection.ipv4}</b>
+              {d?.source !== "homeassistant" && (
                 <>
                   　IPv6: <b>{connection.ipv6}</b>
+                </>
+              )}
+              {uptime && (
+                <>
+                  　連続接続: <b>{uptime}</b>
                 </>
               )}
             </p>

@@ -18,6 +18,7 @@
   /* グラフ・評価 (系列色と状態色は用途を分ける) */
   --series-1: #2a78d6;
   --series-2: #eb6834;
+  --series-3: #1baf7a;
   --good: #0ca30c;
   --warn: #fab219;
   --serious: #ec835a;
@@ -45,6 +46,7 @@
     --ticker-ink: #f3f4f6;
     --series-1: #3987e5;
     --series-2: #d95926;
+    --series-3: #199e70;
     --grid: #262d38;
     --axis: #3a4250;
   }
@@ -584,6 +586,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nc-verdict .nc-target b { font-size: inherit; color: var(--ink); }
 .nc-good { --c: var(--good); }
 .nc-bad { --c: var(--serious); }
+.rt-conn b { white-space: nowrap; }
 .rt-conn { margin: 0; font-size: 13px; color: var(--muted); }
 .rt-conn b { color: var(--ink); margin-right: 12px; }
 .rt-body { display: flex; flex-direction: column; gap: 14px; }

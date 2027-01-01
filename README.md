@@ -35,7 +35,7 @@ PC の 1 画面に収まる、パーソナル情報のリアルタイムダッ�
 
 ## 自宅の Wi-Fi（`/router/`）
 
-ヘッダーの「Wi-Fi」ボタンから開く別ページです。稼働状況、ping値・ジッターのグラフ、電波ごとの接続端末を表示します。状態は [Home Assistant](homeassistant/README.md) か [Mac のプログラム](router/README.md) のどちらか一方から送ります（Mac の通信量は後者だけ）。見るにはログインが必要です。
+ヘッダーの「Wi-Fi」ボタンから開く別ページです。稼働状況、ping値・ジッターとルーターの負荷 (CPU・メモリ) のグラフ、電波ごとの接続端末を表示します。状態は [Home Assistant](homeassistant/README.md) か [Mac のプログラム](router/README.md) のどちらか一方から送ります（Mac の通信量は後者だけ）。見るにはログインが必要です。
 
 ## 回線スピードテスト（`/speedtest/`）
 

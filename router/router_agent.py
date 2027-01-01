@@ -215,7 +215,7 @@ def collect(config):
     data = read_router(config)
     data["ping"], data["jitter"], data["loss"] = measure()
     data["down"], data["up"] = traffic()
-    HISTORY.append({"t": int(time.time() * 1000), **{k: data[k] for k in ("ping", "jitter", "down", "up", "clients")}})
+    HISTORY.append({"t": int(time.time() * 1000), **{k: data[k] for k in ("ping", "jitter", "cpu", "mem", "down", "up", "clients")}})
     data["history"] = list(HISTORY)
     return data
 

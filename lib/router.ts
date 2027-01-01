@@ -21,6 +21,7 @@ export type RouterData = {
     clients: number | null;
     cpu: number | null;
     mem: number | null;
+    /** インターネットにつながり続けている時間 [秒] */
     wanUptime: number | null;
     ping: number | null;
     jitter: number | null;
@@ -32,7 +33,7 @@ export type RouterData = {
     down: number | null;
     up: number | null;
     devices: { name: string; band: string; down: number | null; up: number | null }[];
-    history: { t: number; ping: number | null; jitter: number | null; down: number | null; up: number | null; clients: number | null }[];
+    history: { t: number; ping: number | null; jitter: number | null; cpu?: number | null; mem?: number | null; down: number | null; up: number | null; clients: number | null }[];
   };
 };
 
@@ -71,6 +72,13 @@ export function connectionLabels(data: RouterData["data"] | undefined) {
           ? `IPoE (${name(IPV6, data?.ipv6Type)})`
           : name(IPV6, data?.ipv6Type),
   };
+}
+
+/** 秒を「1日10時間」のように短くする */
+export function duration(seconds: number | null | undefined) {
+  if (seconds == null || seconds < 0) return "";
+  const m = Math.floor(seconds / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  return d ? `${d}日${h % 24}時間` : h ? `${h}時間${m % 60}分` : `${m}分`;
 }
 
 /** バイト/秒を表示用の [値, 単位] にする。1 Mbps 未満は kbps。 */

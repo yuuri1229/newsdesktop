@@ -38,7 +38,7 @@ export async function routerStatus(request, env) {
         ...numbers(d, ["down", "up"]),
       })),
     };
-    const POINT = ["t", "ping", "jitter", "down", "up", "clients"];
+    const POINT = ["t", "ping", "jitter", "cpu", "mem", "down", "up", "clients"];
     if (input.source === "homeassistant") {
       // Home Assistant は今の値だけを送るので、グラフの分はここでためる
       const saved = await (await env.DATA.get(KEY))?.json().catch(() => null);

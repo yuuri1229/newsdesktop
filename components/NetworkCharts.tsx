@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { niceTicks, useWidth } from "@/components/speed/charts";
 import { PING_TARGET, PING_TARGET_HA, rate, rateScale, type RouterData } from "@/lib/router";
 
-// ping値・ジッター・下り・上りを 1 行ずつ「今の値 + グラフ」で並べる。時間軸は共通で、触れると全行がその時刻の値に変わる。
+// ping値・ジッター・ルーターの負荷・下り・上りを 1 行ずつ「今の値 + グラフ」で並べる。時間軸は共通で、触れると全行がその時刻の値に変わる。
 
 const MIN = 60_000;
 /** この間隔より空いた点は線でつながない (Mac の停止中) */
@@ -51,14 +51,17 @@ function Charts({ history, rowHeight = 72, stale = false }: Props) {
   const traffic = rateScale(points.flatMap((p) => [p.down, p.up]));
   const trafficMax = Math.max(0, ...points.flatMap((p) => [traffic.scale(p.down) ?? 0, traffic.scale(p.up) ?? 0]));
   const ms = (v: number | null): [string, string] => [v === null ? "—" : v.toFixed(v < 10 ? 1 : 0), "ms"];
+  const load = { color: "var(--series-3)", unit: "%", floor: 100, show: (v: number | null): [string, string] => [v === null ? "—" : String(Math.round(v)), "%"], scale: (v: number) => v };
   const bytes = { unit: traffic.unit, floor: trafficMax, show: (v: number | null) => rate(v), scale: (v: number) => traffic.scale(v) ?? 0 };
   const all: Row[] = [
     { label: "ping値", hint: "応答時間", color: "var(--series-1)", values: points.map((p) => p.ping), floor: 20, unit: "ms", show: ms, scale: (v) => v },
     { label: "ジッター", hint: "ばらつき", color: "var(--series-1)", values: points.map((p) => p.jitter), floor: 10, unit: "ms", show: ms, scale: (v) => v },
+    { label: "CPU", hint: "ルーターの負荷", values: points.map((p) => p.cpu ?? null), ...load },
+    { label: "メモリ", hint: "ルーターの使用率", values: points.map((p) => p.mem ?? null), ...load },
     { label: "下り", hint: "Mac の受信", color: "var(--series-2)", values: points.map((p) => p.down), ...bytes },
     { label: "上り", hint: "Mac の送信", color: "var(--series-2)", values: points.map((p) => p.up), ...bytes },
   ];
-  // 送られてこない項目 (Home Assistant 経由では Mac の通信量) は行ごと出さない
+  // 送られてこない項目 (Home Assistant 経由の Mac の通信量など) は行ごと出さない
   const rows = all.filter((r, i) => i === 0 || r.values.some((v) => v !== null));
 
   const at = hover === null ? points.length - 1 : Math.min(hover, points.length - 1);
