@@ -423,6 +423,29 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .col-left > * { flex: 1 1 0; }
 }
 
+/* ---- タブレット横向き (iPad): 左に時計、右上に今の料金を横 1 列、右下にグラフ。スクロールなしで収める ---- */
+@media (orientation: landscape) and (any-pointer: coarse) and (min-width: 1000px) and (max-width: 1400px) and (min-height: 600px) {
+  .grid { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-rows: auto minmax(0, 1fr); }
+  .grid .col { display: contents; }
+  .grid .clock { grid-row: 1 / 3; display: flex; flex-direction: column; }
+  .grid .clock-time { font-size: clamp(64px, 8vw, 108px); }
+  .grid .sync { flex: 1; display: flex; flex-direction: column; font-size: 13px; }
+  .grid .sync-delay { flex: 1; display: flex; flex-direction: column; }
+  .grid .sync-plot { flex: 1; min-height: 46px; position: relative; }
+  .grid .sync-plot svg { position: absolute; inset: 0; }
+  .grid .pw-now, .grid .pw-graph { grid-column: 2; }
+  .grid .pw-now .panel-body { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; padding: 8px 12px; }
+  .grid .pw-hero { flex-wrap: nowrap; white-space: nowrap; }
+  .grid .pw-hero b { font-size: clamp(36px, 3.9vw, 50px); }
+  .grid .pw-facts { margin: 0; white-space: nowrap; }
+  .grid .pw-facts div { border: 0; padding: 2px 0; font-size: 13px; }
+  .grid .pw-facts div { gap: 6px; }
+  .grid .pw-facts dt { width: 4em; font-size: 12px; }
+  .grid .pw-best { margin: 0; padding: 6px 12px; white-space: nowrap; }
+  .grid .pw-best b { font-size: 16px; }
+  .grid .pw-day { min-height: 0; flex-basis: 260px; }
+}
+
 /* ---- タッチ端末: 指で押しやすい大きさにする ---- */
 @media (any-pointer: coarse) {
   .nav-btn, .fs-btn { min-height: 34px; }

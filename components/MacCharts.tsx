@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useSize } from "@/components/speed/charts";
 import { bytes, count, GAP_MS, LIMITS, memory, type MacData, type MacPoint } from "@/lib/mac";
 
 const IN = "var(--series-1)";
 const OUT = "var(--series-2)";
-
-function useSize() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const ro = new ResizeObserver(([e]) => setSize({ width: Math.floor(e.contentRect.width), height: Math.floor(e.contentRect.height) }));
-    ro.observe(ref.current!);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, size] as const;
-}
 
 type Line = { color: string; get: (p: MacPoint) => number | null };
 type Chart = {
