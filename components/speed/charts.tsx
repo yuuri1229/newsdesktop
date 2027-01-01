@@ -28,6 +28,18 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
+/** 幅と高さ。高さも画面に合わせるグラフ用 */
+export function useSize() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setSize({ width: Math.floor(e.contentRect.width), height: Math.floor(e.contentRect.height) }));
+    ro.observe(ref.current!);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
+
 /** 0 から始まるきりの良い目盛り */
 export function niceTicks(max: number, count = 4): number[] {
   if (!(max > 0)) return [0, 1];

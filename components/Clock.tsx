@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useWidth } from "@/components/speed/charts";
+import { useSize } from "@/components/speed/charts";
 import { useCorrectedClock, useTimeSync, type SyncSource, type TimeSync } from "@/lib/timesync";
 
 const fmt = (d: Date, opts: Intl.DateTimeFormatOptions, locale = "ja-JP") =>
@@ -50,9 +50,9 @@ function Sources({ sync }: { sync: TimeSync }) {
 
 /** 使っている取得先との通信遅延の推移 (直近 1 時間) */
 function DelayChart({ history }: { history: TimeSync["history"] }) {
-  const [ref, width] = useWidth<HTMLDivElement>();
+  const [ref, { width, height }] = useSize();
   const [picked, setPicked] = useState<number | null>(null);
-  const H = 46;
+  const H = Math.max(46, height);
   const max = Math.max(50, ...history.map((h) => h.rtt)) * 1.1;
   const end = history.at(-1)?.at ?? 0;
   const from = Math.min(history[0]?.at ?? 0, end - 10 * 60_000);
@@ -74,7 +74,7 @@ function DelayChart({ history }: { history: TimeSync["history"] }) {
         <b>{at ? msStr(at.rtt) : "—"}</b>
         <small>{picked !== null && at ? `${fmt(new Date(at.at), { hour: "2-digit", minute: "2-digit" })} の値` : history.length ? `最大 ${msStr(Math.max(...history.map((h) => h.rtt)))}` : "計測中"}</small>
       </p>
-      <div ref={ref} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setPicked(null)}>
+      <div className="sync-plot" ref={ref} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setPicked(null)}>
         {width > 0 && history.length > 0 && (
           <svg width={width} height={H} role="img" aria-label={`直近1時間の通信遅延。最新 ${msStr(history.at(-1)!.rtt)}`}>
             <line className="chart-axis" x1={0} x2={width} y1={H - 2} y2={H - 2} />
