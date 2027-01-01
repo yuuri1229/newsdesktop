@@ -4,7 +4,7 @@
 BE450 → Home Assistant (30 秒ごと) → Cloudflare Worker → News Desktop
 ```
 
-送るもの: 接続端末の名前と電波、台数、ping 値・ジッター・接続失敗率、ルーターの CPU・メモリ使用率、連続接続時間、IPv4 の接続方式。
+送るもの: 接続端末の名前と電波、台数、ping 値・ジッター・接続失敗率、ルーターの CPU・メモリ使用率、連続接続時間、IPv4 の接続方式、ルーターの VPN 機能の状態 (オン/オフ、方式、台数)。
 IP アドレス、MAC アドレス、ルーターのパスワードは送りません。名前のない端末は「名前なし」にします。
 Home Assistant から外へ送るだけなので、ルーターのポート開放は要りません。
 
@@ -12,6 +12,7 @@ Mac から直接送る方法 (`router/`) との違い:
 
 - Mac の通信量 (下り・上り) と IPv6 の接続方式は表示しません
 - 端末ごとの通信量は、どちらの方法でも正しく取れないため表示しません
+- ルーターの VPN 機能の状態を表示します。自宅に入る側は OpenVPN・PPTP・IPsec だけで、WireGuard と L2TP は部品が対応していません
 - Mac の中で動かす場合、Mac のスリープ中と持ち出し中は更新が止まります
 
 ## 1. Home Assistant を Mac に入れる
@@ -53,7 +54,7 @@ Home Assistant のアプリ「File editor」で、`configuration.yaml` と同じ
 
 | 表示 | すること |
 |---|---|
-| ルーターを読めません | 自宅の外なら正常。自宅なら TP-Link Router の設定を見直す |
+| ルーターを読めません | 自宅の外なら正常。自宅なら TP-Link Router の設定を見直す。直らなければ、その設定の「Include support for VPN server and client」を切る (VPN を読めないと全体が止まることがある) |
 | ルーターの読み取りを停止中 | TP-Link Router の「Router data fetching」を入れる |
 | ping の設定が必要です | 手順 2 の 4 を行う |
 

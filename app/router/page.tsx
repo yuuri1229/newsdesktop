@@ -4,7 +4,7 @@ import Link from "next/link";
 import { NetworkCharts, NetworkVerdict } from "@/components/NetworkCharts";
 import { Icon } from "@/components/Icon";
 import { LoginBox, LogoutMenu } from "@/components/Login";
-import { bandLabel, byName, connectionLabels, duration, rate, ROUTER_URL, STALE_S, useRouterStatus } from "@/lib/router";
+import { bandLabel, byName, connectionLabels, duration, rate, ROUTER_URL, STALE_S, useRouterStatus, vpnRows } from "@/lib/router";
 
 export default function RouterPage() {
   const { token, status, problem } = useRouterStatus();
@@ -15,6 +15,7 @@ export default function RouterPage() {
 
   const load = history.some((p) => p.cpu != null || p.mem != null);
   const uptime = duration(d?.wanUptime);
+  const vpn = vpnRows(d);
   const connection = connectionLabels(d);
   const groups = new Map<string, string[]>();
   for (const x of byName(d?.devices)) {
@@ -97,6 +98,24 @@ export default function RouterPage() {
                 </>
               )}
             </p>
+            {vpn.length > 0 && (
+              <section className="panel">
+                <header className="panel-head">
+                  <h2>VPN</h2>
+                  <span className="panel-sub">ルーターの機能</span>
+                </header>
+                <dl className="panel-body rt-vpn">
+                  {vpn.map((v) => (
+                    <div key={v.title}>
+                      <dt>
+                        <span className={v.on ? "on" : ""}>{v.on ? "オン" : "オフ"}</span> {v.title} <small>{v.hint}</small>
+                      </dt>
+                      <dd>{v.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
             <section className="panel">
               <header className="panel-head">
                 <h2>接続端末</h2>

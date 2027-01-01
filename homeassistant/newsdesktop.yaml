@@ -1,5 +1,5 @@
 # News Desktop へ自宅ネットワークの状態を 30 秒ごとに送る Home Assistant のパッケージ。設定方法は README.md。
-# 送るのは端末名・電波・台数・ping・ルーターの負荷と接続時間だけ。IP アドレスと MAC アドレスは送らない。
+# 送るのは端末名・電波・台数・ping・ルーターの負荷と接続時間・VPN の状態だけ。IP アドレスと MAC アドレスは送らない。
 
 template:
   - sensor:
@@ -67,6 +67,24 @@ automation:
               {{ states(found[0]) | float(none) | tojson if found else 'null' }}
             {%- endmacro -%}
             {%- set kind = router | select('match', 'sensor\.') | select('search', 'connection_type|conn_type') | select('has_value') | map('states') | list -%}
+            {#- VPN: 入る側 (サーバー) と出る側 (クライアント)。接続先の名前や住所は送らない -#}
+            {%- set switches = router | select('match', 'switch\.') | select('has_value') | list -%}
+            {%- set vpn = namespace(server=[], client=none, profiles=[], devices=0) -%}
+            {%- for id in switches -%}
+              {%- set protocol = state_attr(id, 'protocol') -%}
+              {%- if protocol is not none -%}
+                {%- if is_state(id, 'on') -%}
+                  {%- set vpn.profiles = vpn.profiles + [{'type': (protocol | string).split('.') | last | lower | replace('_', ''), 'status': state_attr(id, 'status') | string}] -%}
+                {%- endif -%}
+              {%- elif id is search('vpn_server_(openvpn|pptp|ipsec)$') -%}
+                {%- set type = id.split('vpn_server_') | last -%}
+                {%- set vpn.server = vpn.server + [{'type': type, 'on': is_state(id, 'on'), 'clients': number('tplink_router', 'total_' ~ type ~ '_clients$') | from_json}] -%}
+              {%- elif id is search('vpn_routing_') -%}
+                {%- set vpn.devices = vpn.devices + (1 if is_state(id, 'on') else 0) -%}
+              {%- elif id is search('vpn_client$') -%}
+                {%- set vpn.client = is_state(id, 'on') -%}
+              {%- endif -%}
+            {%- endfor -%}
             {{ {
               'source': 'homeassistant',
               'clients': ns.devices | count,
@@ -77,5 +95,6 @@ automation:
               'mem': number('tplink_router', 'memory_used') | from_json,
               'wanUptime': number('tplink_router', 'wan_(ipv4_)?uptime') | from_json,
               'ipv4Type': kind | first | default(none),
+              'vpn': {'server': vpn.server, 'client': vpn.client, 'profiles': vpn.profiles, 'devices': vpn.devices},
               'devices': ns.devices
             } | to_json }}

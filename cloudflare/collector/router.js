@@ -44,6 +44,13 @@ export async function routerStatus(request, env) {
       const saved = await (await env.DATA.get(KEY))?.json().catch(() => null);
       const before = saved?.data?.source === "homeassistant" ? saved.data.history : [];
       data.source = "homeassistant";
+      const flag = (value) => (typeof value === "boolean" ? value : null);
+      data.vpn = {
+        server: list(input.vpn?.server, 5).map((v) => ({ type: text(v?.type), on: flag(v?.on), ...numbers(v, ["clients"]) })),
+        client: flag(input.vpn?.client),
+        profiles: list(input.vpn?.profiles, 10).map((v) => ({ type: text(v?.type), status: text(v?.status) })),
+        ...numbers(input.vpn, ["devices"]),
+      };
       data.history = [...before, numbers({ ...data, t: Date.now() }, POINT)].slice(-120);
     } else {
       data.history = list(input.history, 120).map((p) => numbers(p, POINT));

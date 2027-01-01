@@ -25,6 +25,14 @@ export type RouterData = {
     wanUptime: number | null;
     ping: number | null;
     jitter: number | null;
+    /** ルーターの VPN 機能。Home Assistant 経由のときだけ届く */
+    vpn?: {
+      server: { type: string | null; on: boolean | null; clients: number | null }[];
+      client: boolean | null;
+      /** 使うことにしている接続先 */
+      profiles: { type: string | null; status: string | null }[];
+      devices: number | null;
+    };
     ipv4Type?: string | null;
     ipv6Type?: string | null;
     ipv6Enabled?: boolean | null;
@@ -72,6 +80,35 @@ export function connectionLabels(data: RouterData["data"] | undefined) {
           ? `IPoE (${name(IPV6, data?.ipv6Type)})`
           : name(IPV6, data?.ipv6Type),
   };
+}
+
+const VPN: Record<string, string> = { openvpn: "OpenVPN", pptp: "PPTP", ipsec: "IPsec", l2tpipsec: "L2TP/IPsec", wireguard: "WireGuard" };
+const VPN_STATUS: Record<string, string> = { connected: "接続中", connecting: "接続処理中", disconnected: "未接続", none: "状態不明" };
+
+/** ルーターの VPN を「入る側」「出る側」の表示用にする。届いていない側は出さない */
+export function vpnRows(data: RouterData["data"] | undefined) {
+  const vpn = data?.vpn;
+  const label = (table: Record<string, string>, v: string | null) => (v ? table[v.toLowerCase()] ?? v : "不明");
+  const rows: { title: string; hint: string; on: boolean; text: string }[] = [];
+  if (vpn?.server.length) {
+    const on = vpn.server.filter((s) => s.on);
+    rows.push({
+      title: "自宅に入る",
+      hint: "外出先 → ルーター",
+      on: on.length > 0,
+      text: on.map((s) => `${label(VPN, s.type)}${s.clients === null ? "" : ` ${s.clients} 台が接続中`}`).join("・") || "使っていません",
+    });
+  }
+  if (vpn && vpn.client !== null) {
+    const to = vpn.profiles.map((p) => `${label(VPN, p.type)} ${label(VPN_STATUS, p.status)}`).join("・") || "接続先の選択なし";
+    rows.push({
+      title: "外へ出る",
+      hint: "ルーター → 外の VPN",
+      on: vpn.client,
+      text: vpn.client ? `${to}（VPN を通る端末 ${vpn.devices ?? 0} 台）` : "使っていません",
+    });
+  }
+  return rows;
 }
 
 /** 秒を「1日10時間」のように短くする */

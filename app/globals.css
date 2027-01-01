@@ -586,9 +586,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nc-verdict .nc-target b { font-size: inherit; color: var(--ink); }
 .nc-good { --c: var(--good); }
 .nc-bad { --c: var(--serious); }
-.rt-conn b { white-space: nowrap; }
 .rt-conn { margin: 0; font-size: 13px; color: var(--muted); }
-.rt-conn b { color: var(--ink); margin-right: 12px; }
+.rt-conn b { color: var(--ink); margin-right: 12px; white-space: nowrap; }
+.rt-vpn { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px 24px; }
+.rt-vpn dt { font-weight: 700; }
+.rt-vpn dt small { color: var(--muted); font-weight: 400; }
+.rt-vpn dt span { display: inline-block; min-width: 42px; text-align: center; font-size: 12px; border: 1px solid var(--muted); border-radius: 999px; margin-right: 4px; }
+.rt-vpn dt span.on { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.rt-vpn dd { margin: 4px 0 0; font-size: 14px; }
 .rt-body { display: flex; flex-direction: column; gap: 14px; }
 .rt-body .nc-grid { grid-template-columns: 150px minmax(0, 1fr); }
 .rt-body .nc-value b { font-size: 30px; }
