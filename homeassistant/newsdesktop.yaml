@@ -1,0 +1,78 @@
+# News Desktop へ自宅ネットワークの状態を 30 秒ごとに送る Home Assistant のパッケージ。設定方法は README.md。
+# 送るのは端末名・電波・台数・ping だけ。IP アドレスと MAC アドレスは送らない。
+
+template:
+  - sensor:
+      - name: News Desktop 送信状態
+        unique_id: newsdesktop_send_status
+        default_entity_id: sensor.newsdesktop_status
+        icon: mdi:cloud-upload
+        # 1 分ごとと、元の値が変わったときに更新される
+        state: >-
+          {%- set _ = now() -%}
+          {%- set clients = integration_entities('tplink_router') | select('match', 'device_tracker\.') | map('states') | list -%}
+          {%- set ping = integration_entities('ping') | select('search', 'round_trip_time_average') | select('has_value') | list -%}
+          {%- set alive = integration_entities('ping') | select('match', 'binary_sensor\.') | select('is_state', 'off') | list -%}
+          {%- set paused = integration_entities('tplink_router') | select('match', 'switch\..*data_fetching') | select('is_state', 'off') | list -%}
+          {%- if paused | count > 0 -%}
+            ルーターの読み取りを停止中
+          {%- elif clients | reject('in', ['unavailable', 'unknown']) | list | count == 0 -%}
+            ルーターを読めません
+          {%- elif ping | count == 0 and alive | count == 0 -%}
+            ping の設定が必要です
+          {%- else -%}
+            送信中
+          {%- endif -%}
+
+rest_command:
+  newsdesktop_send:
+    url: !secret newsdesktop_url
+    method: post
+    content_type: application/json
+    headers:
+      authorization: !secret newsdesktop_authorization
+    payload: "{{ payload }}"
+
+automation:
+  - id: newsdesktop_send
+    alias: News Desktop へネットワークの状態を送る
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        seconds: /30
+    conditions:
+      # 持ち出し中などでルーターを読めないときは送らない
+      - condition: state
+        entity_id: sensor.newsdesktop_status
+        state: 送信中
+    actions:
+      - action: rest_command.newsdesktop_send
+        data:
+          payload: >-
+            {%- set router = integration_entities('tplink_router') -%}
+            {%- set ns = namespace(devices=[]) -%}
+            {%- for id in router if id.startswith('device_tracker.') and is_state(id, 'home') and state_attr(id, 'connection') -%}
+              {%- set type = state_attr(id, 'connection') | lower -%}
+              {%- set radio = state_attr(id, 'band') -%}
+              {%- set name = state_attr(id, 'friendly_name') | default('', true) -%}
+              {%- set hidden = name is search('([0-9a-f]{2}[:-]){5}[0-9a-f]{2}', ignorecase=true) -%}
+              {%- set ns.devices = ns.devices + [{
+                'name': '名前なし' if hidden or not name else name,
+                'band': type ~ ('_' ~ (radio | lower) if radio else '')
+              }] -%}
+            {%- endfor -%}
+            {%- macro number(platform, pattern) -%}
+              {%- set found = integration_entities(platform) | select('match', 'sensor\.') | select('search', pattern) | select('has_value') | list -%}
+              {{ states(found[0]) | float(none) | tojson if found else 'null' }}
+            {%- endmacro -%}
+            {%- set kind = router | select('match', 'sensor\.') | select('search', 'connection_type|conn_type') | select('has_value') | map('states') | list -%}
+            {{ {
+              'source': 'homeassistant',
+              'clients': ns.devices | count,
+              'ping': number('ping', 'round_trip_time_average') | from_json,
+              'jitter': number('ping', 'jitter') | from_json,
+              'loss': number('ping', 'packet_loss') | from_json,
+              'ipv4Type': kind | first | default(none),
+              'devices': ns.devices
+            } | to_json }}

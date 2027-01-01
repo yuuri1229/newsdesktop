@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { dropSession, useSession } from "./auth";
 
-// 自宅ルーターの状態。自宅の Mac (router/router_agent.py) が Cloudflare に送った値を読む。
+// 自宅ルーターの状態。自宅の Home Assistant か Mac が Cloudflare に送った値を読む。
 export const ROUTER_URL = process.env.NEXT_PUBLIC_ROUTER_URL || "";
 const INTERVAL = 15_000;
 /** これより古い値は「停止中」とみなす [秒] (送信は 30 秒ごと) */
@@ -11,10 +11,13 @@ export const STALE_S = 180;
 
 /** ping値・ジッターの計測先。router/router_agent.py の measure() と合わせる */
 export const PING_TARGET = { name: "Cloudflare DNS", address: "1.1.1.1:443", method: "TCP計測" };
+/** Home Assistant の Ping で計測する場合。homeassistant/README.md と合わせる */
+export const PING_TARGET_HA = { ...PING_TARGET, address: "1.1.1.1", method: "ping計測" };
 
 export type RouterData = {
   updatedAt: string;
   data: {
+    source?: "homeassistant";
     clients: number | null;
     cpu: number | null;
     mem: number | null;
@@ -81,6 +84,7 @@ export function rate(bytesPerSec: number | null | undefined): [string, string] {
 export function bandLabel(band: string) {
   return band
     .replace("host_", "")
+    .replace("mlo", "MLO")
     .replace("iot_", "IoT ")
     .replace("guest_", "ゲスト ")
     .replace(/(\d)g(?:_?(\d))?/, (_, g, n) => `${g === "2" ? "2.4" : g}GHz${n ? `-${n}` : ""}`)

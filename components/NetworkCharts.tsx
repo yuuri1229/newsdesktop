@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { niceTicks, useWidth } from "@/components/speed/charts";
-import { PING_TARGET, rate, rateScale, type RouterData } from "@/lib/router";
+import { PING_TARGET, PING_TARGET_HA, rate, rateScale, type RouterData } from "@/lib/router";
 
 // ping値・ジッター・下り・上りを 1 行ずつ「今の値 + グラフ」で並べる。時間軸は共通で、触れると全行がその時刻の値に変わる。
 
@@ -52,12 +52,14 @@ function Charts({ history, rowHeight = 72, stale = false }: Props) {
   const trafficMax = Math.max(0, ...points.flatMap((p) => [traffic.scale(p.down) ?? 0, traffic.scale(p.up) ?? 0]));
   const ms = (v: number | null): [string, string] => [v === null ? "—" : v.toFixed(v < 10 ? 1 : 0), "ms"];
   const bytes = { unit: traffic.unit, floor: trafficMax, show: (v: number | null) => rate(v), scale: (v: number) => traffic.scale(v) ?? 0 };
-  const rows: Row[] = [
+  const all: Row[] = [
     { label: "ping値", hint: "応答時間", color: "var(--series-1)", values: points.map((p) => p.ping), floor: 20, unit: "ms", show: ms, scale: (v) => v },
     { label: "ジッター", hint: "ばらつき", color: "var(--series-1)", values: points.map((p) => p.jitter), floor: 10, unit: "ms", show: ms, scale: (v) => v },
     { label: "下り", hint: "Mac の受信", color: "var(--series-2)", values: points.map((p) => p.down), ...bytes },
     { label: "上り", hint: "Mac の送信", color: "var(--series-2)", values: points.map((p) => p.up), ...bytes },
   ];
+  // 送られてこない項目 (Home Assistant 経由では Mac の通信量) は行ごと出さない
+  const rows = all.filter((r, i) => i === 0 || r.values.some((v) => v !== null));
 
   const at = hover === null ? points.length - 1 : Math.min(hover, points.length - 1);
   const iw = Math.max(0, width - M.l - M.r);
@@ -92,7 +94,7 @@ function Charts({ history, rowHeight = 72, stale = false }: Props) {
   };
 
   return (
-    <div className="nc" tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)} aria-label="ping値・ジッター・通信量の推移。左右の矢印キーで時刻を選べます">
+    <div className="nc" tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)} aria-label="ping値などの推移。左右の矢印キーで時刻を選べます">
       <p className="nc-caption" aria-live="polite">
         {hover === null ? (
           <>
@@ -196,6 +198,7 @@ function Plot({ row, times, x, iw, height, at }: { row: Row; times: number[]; x:
 /** 稼働状況 (正常 / 異常) と、ping値・ジッターの計測先 */
 export function NetworkVerdict({ data, stale }: { data: RouterData["data"] | undefined; stale: boolean }) {
   const v = verdict(data, stale);
+  const target = data?.source === "homeassistant" ? PING_TARGET_HA : PING_TARGET;
   return (
     <div className={`nc-verdict nc-${v.level}`}>
       <p>
@@ -204,7 +207,7 @@ export function NetworkVerdict({ data, stale }: { data: RouterData["data"] | und
         <small>{v.note}</small>
       </p>
       <p className="nc-target">
-        宛先サーバー <b>{PING_TARGET.name}</b> {PING_TARGET.address}（{PING_TARGET.method}）
+        宛先サーバー <b>{target.name}</b> {target.address}（{target.method}）
       </p>
     </div>
   );

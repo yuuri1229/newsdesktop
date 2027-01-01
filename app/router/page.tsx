@@ -11,6 +11,7 @@ export default function RouterPage() {
   const d = status?.data;
   const age = status ? Math.max(0, Math.round((Date.now() - new Date(status.updatedAt).getTime()) / 1000)) : null;
   const history = d?.history ?? [];
+  const traffic = history.some((p) => p.down !== null || p.up !== null);
 
   const connection = connectionLabels(d);
   const groups = new Map<string, string[]>();
@@ -57,8 +58,8 @@ export default function RouterPage() {
                           <th>時刻</th>
                           <th>ping値</th>
                           <th>ジッター</th>
-                          <th>下り (Mac)</th>
-                          <th>上り (Mac)</th>
+                          {traffic && <th>下り (Mac)</th>}
+                          {traffic && <th>上り (Mac)</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -67,8 +68,8 @@ export default function RouterPage() {
                             <td>{new Date(p.t).toLocaleTimeString("ja-JP")}</td>
                             <td>{p.ping ?? "—"} ms</td>
                             <td>{p.jitter ?? "—"} ms</td>
-                            <td>{rate(p.down).join(" ")}</td>
-                            <td>{rate(p.up).join(" ")}</td>
+                            {traffic && <td>{rate(p.down).join(" ")}</td>}
+                            {traffic && <td>{rate(p.up).join(" ")}</td>}
                           </tr>
                         ))}
                       </tbody>
@@ -78,7 +79,11 @@ export default function RouterPage() {
               </div>
             </section>
             <p className="rt-conn">
-              接続方式　IPv4: <b>{connection.ipv4}</b>　IPv6: <b>{connection.ipv6}</b>
+              接続方式　IPv4: <b>{connection.ipv4}</b>{d?.source !== "homeassistant" && (
+                <>
+                  　IPv6: <b>{connection.ipv6}</b>
+                </>
+              )}
             </p>
             <section className="panel">
               <header className="panel-head">

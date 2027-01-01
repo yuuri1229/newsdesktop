@@ -1,4 +1,4 @@
-// 自宅の Mac (router/router_agent.py) から送られるルーターの状態を受け取り、返す。
+// 自宅の Home Assistant (homeassistant/) か Mac (router/router_agent.py) から送られるルーターの状態を受け取り、返す。
 // 送信には INGEST_TOKEN (Worker のシークレット)、閲覧にはログイン (auth.js) が必要。
 import { checkLogin, corsHeaders } from "./auth.js";
 
@@ -37,8 +37,17 @@ export async function routerStatus(request, env) {
         band: String(d?.band ?? "").slice(0, 16),
         ...numbers(d, ["down", "up"]),
       })),
-      history: list(input.history, 120).map((p) => numbers(p, ["t", "ping", "jitter", "down", "up", "clients"])),
     };
+    const POINT = ["t", "ping", "jitter", "down", "up", "clients"];
+    if (input.source === "homeassistant") {
+      // Home Assistant は今の値だけを送るので、グラフの分はここでためる
+      const saved = await (await env.DATA.get(KEY))?.json().catch(() => null);
+      const before = saved?.data?.source === "homeassistant" ? saved.data.history : [];
+      data.source = "homeassistant";
+      data.history = [...before, numbers({ ...data, t: Date.now() }, POINT)].slice(-120);
+    } else {
+      data.history = list(input.history, 120).map((p) => numbers(p, POINT));
+    }
     await env.DATA.put(KEY, JSON.stringify({ updatedAt: new Date().toISOString(), data }));
     return reply(200, '{"ok":true}');
   }
