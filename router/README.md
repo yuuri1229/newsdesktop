@@ -63,3 +63,18 @@ News Desktop の「ネットワーク」欄で、「合言葉を入力」で `VI
 (GitHub の変数 `DATA_BASE` を設定してデプロイした場合だけ表示されます)。
 
 ログは `~/.newsdesktop-router/agent.log` です。
+
+## 試作: Looopでんきの使用量
+
+`looop_agent.py` は、マイページから 30 分ごとの使用量 (CSV) を取得できるかを試すものです。まだ送信も画面表示もしません。
+ログイン情報は Mac のキーチェーンだけに保存し、looop-denki.com 以外には送りません。
+
+```bash
+.venv/bin/python looop_agent.py setup
+```
+
+```bash
+.venv/bin/python looop_agent.py test
+```
+
+`test` の表示には、氏名・契約番号・使用量の値を含めません。ログイン情報を消すときは `looop_agent.py forget` です。
