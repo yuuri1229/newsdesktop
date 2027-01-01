@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "News Desktop",
-  description: "時間ごとの電気料金を見ながら、家電を操作できるダッシュボード",
+  description: "時刻・天気・電車とバス・時間ごとの電気料金をまとめて見るダッシュボード",
 };
 
 export const viewport: Viewport = {

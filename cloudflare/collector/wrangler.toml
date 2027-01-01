@@ -2,10 +2,6 @@ name = "newsdesktop-collector"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# ログインを許す画面の場所。ここ以外のページからは操作できない
-[vars]
-SITE_ORIGIN = "https://yuuri1229.github.io"
-
 # 毎分ニュースを収集
 [triggers]
 crons = ["* * * * *"]
