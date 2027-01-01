@@ -1,22 +1,20 @@
 // 自宅の Mac (router/router_agent.py) から送られるルーターの状態を受け取り、返す。
-// 送信には INGEST_TOKEN、閲覧には VIEW_KEY が必要 (どちらも Worker のシークレット)。
+// 送信には INGEST_TOKEN (Worker のシークレット)、閲覧にはログイン (auth.js) が必要。
+import { checkLogin, corsHeaders } from "./auth.js";
+
 const KEY = "router-status.json";
 const FIELDS = ["clients", "wired", "wifi", "guest", "cpu", "mem", "wanUptime", "ping", "jitter", "loss", "down", "up"];
-const CORS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization",
-  "access-control-allow-methods": "GET",
-};
 
 const authorized = (request, secret) => Boolean(secret) && request.headers.get("authorization") === `Bearer ${secret}`;
 
 export async function routerStatus(request, env) {
   const reply = (status, body) =>
-    new Response(body, { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store" } });
+    new Response(body, { status, headers: { ...corsHeaders(env, "GET"), "content-type": "application/json", "cache-control": "no-store" } });
 
   if (request.method === "OPTIONS") return reply(204, null);
   if (request.method === "GET") {
-    if (!authorized(request, env.VIEW_KEY)) return reply(401, '{"error":"unauthorized"}');
+    const login = await checkLogin(request, env);
+    if (login !== "ok") return reply(login === "setup" ? 503 : 401, JSON.stringify({ error: login }));
     const object = await env.DATA.get(KEY);
     return object ? reply(200, object.body) : reply(404, '{"error":"no data"}');
   }

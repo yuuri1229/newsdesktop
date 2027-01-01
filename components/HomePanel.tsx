@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HOME_URL, homeMessage, useHome, type HomeAction, type HomeDevice } from "@/lib/home";
 import { Icon } from "./Icon";
+import { LoginBox } from "./Login";
 
 function Row({ d, busy, failed, send }: { d: HomeDevice; busy: boolean; failed?: string; send: (a: HomeAction) => void }) {
   const [dragging, setDragging] = useState<number | null>(null);
@@ -75,9 +76,9 @@ function Row({ d, busy, failed, send }: { d: HomeDevice; busy: boolean; failed?:
   );
 }
 
-/** SwitchBot の照明とプラグの操作。合言葉を登録した端末だけで使える。 */
+/** SwitchBot の照明とプラグの操作。ログインした端末だけで使える。 */
 export function HomePanel() {
-  const { key, devices, problem, busy, failed, send, askKey } = useHome();
+  const { token, devices, problem, busy, failed, send } = useHome();
   if (!HOME_URL) return null;
   const on = devices?.filter((d) => d.on && !d.problem).length ?? 0;
   return (
@@ -87,14 +88,11 @@ export function HomePanel() {
         <span className="panel-sub">{devices?.length ? `${on} 台がオン` : ""}</span>
         <span className="panel-status">
           {problem && <span className="err">{homeMessage(problem)}</span>}
-          <button className="nav-btn" onClick={askKey}>
-            {key ? "合言葉" : "合言葉を入力"}
-          </button>
         </span>
       </header>
       <div className="panel-body">
-        {!key ? (
-          <p className="hm-note">この端末で操作するには、右上の「合言葉を入力」を押してください</p>
+        {token === null ? null : !token ? (
+          <LoginBox what="家電の操作" />
         ) : !devices ? (
           <p className="hm-note">{problem ? "家電の一覧を取得できません" : "読み込み中…"}</p>
         ) : !devices.length ? (

@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { dropSession, useSession } from "./auth";
 import { ROUTER_URL } from "./router";
 
 // SwitchBot の照明とプラグ。Cloudflare Worker (cloudflare/collector/home.js) を通して操作する。
 export const HOME_URL = ROUTER_URL.replace(/router-status\.json$/, "home");
-const STORAGE = "nd-home-key";
 const INTERVAL = 30_000;
 
 export type HomeDevice = {
@@ -23,8 +23,9 @@ export type HomeDevice = {
 export type HomeAction = { action: "on" | "off" } | { action: "brightness"; value: number };
 
 const MESSAGES: Record<string, string> = {
-  setup: "準備がまだです",
-  unauthorized: "合言葉が違います",
+  setup: "ログインの準備がまだです",
+  switchbot: "SwitchBot の鍵が未登録です",
+  unauthorized: "ログインし直してください",
   auth: "SwitchBot の鍵が違うか、1日の上限です",
   offline: "オフライン",
   cloud: "クラウドサービスが無効",
@@ -33,12 +34,12 @@ const MESSAGES: Record<string, string> = {
 };
 export const homeMessage = (code: string) => MESSAGES[code] ?? "通信に失敗";
 
-async function request<T>(key: string, body?: unknown): Promise<T> {
+async function request<T>(token: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(HOME_URL, {
       method: body ? "POST" : "GET",
-      headers: { authorization: `Bearer ${key}`, ...(body ? { "content-type": "application/json" } : {}) },
+      headers: { authorization: `Bearer ${token}`, ...(body ? { "content-type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
@@ -47,27 +48,30 @@ async function request<T>(key: string, body?: unknown): Promise<T> {
     throw new Error("http");
   }
   const json = await res.json().catch(() => ({}));
+  if (res.status === 401) dropSession(token);
   if (!res.ok) throw new Error(json.error ?? "http");
   return json as T;
 }
 
 export function useHome() {
-  const [key, setKey] = useState("");
+  const token = useSession();
   const [devices, setDevices] = useState<HomeDevice[] | null>(null);
   const [problem, setProblem] = useState("");
   /** 送信中の機器と、直前の操作の失敗 */
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
 
-  useEffect(() => setKey(localStorage.getItem(STORAGE) ?? ""), []);
-
   useEffect(() => {
-    if (!HOME_URL || !key) return;
+    // ログアウトしたら一覧も消す
+    setDevices(null);
+    setProblem("");
+    setFailed({});
+    if (!HOME_URL || !token) return;
     let active = true;
     const load = async () => {
       if (document.hidden) return;
       try {
-        const json = await request<{ devices: HomeDevice[] }>(key);
+        const json = await request<{ devices: HomeDevice[] }>(token);
         if (!active) return;
         setDevices(json.devices);
         setProblem("");
@@ -83,14 +87,14 @@ export function useHome() {
       clearInterval(id);
       document.removeEventListener("visibilitychange", load);
     };
-  }, [key]);
+  }, [token]);
 
   const send = useCallback(
     async (id: string, action: HomeAction) => {
       setBusy((b) => ({ ...b, [id]: true }));
       setFailed(({ [id]: _, ...rest }) => rest);
       try {
-        const { device } = await request<{ device: HomeDevice }>(key, { id, ...action });
+        const { device } = await request<{ device: HomeDevice }>(token ?? "", { id, ...action });
         setDevices((list) => list?.map((d) => (d.id === id ? device : d)) ?? null);
       } catch (e) {
         setFailed((f) => ({ ...f, [id]: (e as Error).message }));
@@ -98,18 +102,8 @@ export function useHome() {
         setBusy((b) => ({ ...b, [id]: false }));
       }
     },
-    [key],
+    [token],
   );
 
-  const askKey = useCallback(() => {
-    const input = window.prompt("家電操作の合言葉 (HOME_KEY) を入力してください。空欄で解除します。");
-    if (input === null) return;
-    const next = input.trim();
-    localStorage.setItem(STORAGE, next);
-    setDevices(null);
-    setProblem("");
-    setKey(next);
-  }, []);
-
-  return { key, devices, problem, busy, failed, send, askKey };
+  return { token, devices, problem, busy, failed, send };
 }

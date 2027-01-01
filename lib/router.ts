@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { dropSession, useSession } from "./auth";
 
 // 自宅ルーターの状態。自宅の Mac (router/router_agent.py) が Cloudflare に送った値を読む。
 export const ROUTER_URL = process.env.NEXT_PUBLIC_ROUTER_URL || "";
-const STORAGE = "nd-router-key";
 const INTERVAL = 15_000;
 /** これより古い値は「停止中」とみなす [秒] (送信は 30 秒ごと) */
 export const STALE_S = 180;
@@ -101,21 +101,20 @@ export function rateScale(values: (number | null)[]) {
 }
 
 export function useRouterStatus() {
-  const [key, setKey] = useState("");
+  const token = useSession();
   const [status, setStatus] = useState<RouterData | null>(null);
   const [problem, setProblem] = useState("");
 
   useEffect(() => {
-    setKey(localStorage.getItem(STORAGE) ?? "");
-  }, []);
-
-  useEffect(() => {
-    if (!ROUTER_URL || !key) return;
+    setStatus(null);
+    setProblem("");
+    if (!ROUTER_URL || !token) return;
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch(ROUTER_URL, { headers: { authorization: `Bearer ${key}` }, cache: "no-store" });
-        if (!res.ok) throw new Error(res.status === 401 ? "合言葉が違います" : res.status === 404 ? "データ待ち" : "取得失敗");
+        const res = await fetch(ROUTER_URL, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
+        if (res.status === 401) dropSession(token);
+        if (!res.ok) throw new Error(res.status === 401 ? "ログインし直してください" : res.status === 404 ? "データ待ち" : "取得失敗");
         const json = (await res.json()) as RouterData;
         if (active) {
           setStatus(json);
@@ -131,17 +130,7 @@ export function useRouterStatus() {
       active = false;
       clearInterval(id);
     };
-  }, [key]);
+  }, [token]);
 
-  const askKey = useCallback(() => {
-    const input = window.prompt("ルーター表示の合言葉 (VIEW_KEY) を入力してください。空欄で解除します。");
-    if (input === null) return;
-    const next = input.trim();
-    localStorage.setItem(STORAGE, next);
-    setStatus(null);
-    setProblem("");
-    setKey(next);
-  }, []);
-
-  return { key, status, problem, askKey };
+  return { token, status, problem };
 }

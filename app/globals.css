@@ -597,3 +597,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rt-bands h3 { margin: 4px 0 2px; font-size: 14px; display: flex; justify-content: space-between; border-bottom: 2px solid var(--series-1); padding-bottom: 3px; }
 .rt-bands ul { list-style: none; margin: 0; padding: 0; }
 .rt-bands li { padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- ログイン ---- */
+.login { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 12px; text-align: center; }
+.login > .icon { color: var(--muted); }
+.login p { margin: 0; font-size: 15px; }
+.login .err { color: var(--down); font-size: 13px; }
+.login form { display: flex; flex-direction: column; gap: 10px; width: min(100%, 320px); }
+.login label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); text-align: left; }
+.login input { font: inherit; font-size: 16px; padding: 8px 10px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--muted); border-radius: 8px; }
+.login-main { min-height: 46px; padding: 0 22px; border: 0; border-radius: 10px; background: #1f5fd0; color: #fff; font-size: 15px; font-weight: 700; }
+.login-main:disabled { opacity: .6; }
+.login-sub { min-height: 34px; border: 0; background: none; color: var(--accent); font-size: 13px; text-decoration: underline; }
+.logout { position: relative; }
+.logout summary { list-style: none; cursor: pointer; }
+.logout summary::-webkit-details-marker { display: none; }
+.logout .panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; gap: 8px; padding: 10px; }
+.logout .err { color: var(--down); font-size: 12px; }

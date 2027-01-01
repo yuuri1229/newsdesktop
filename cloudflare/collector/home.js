@@ -1,15 +1,12 @@
 // SwitchBot の照明とプラグを操作する。SwitchBot の鍵はここだけで使い、画面には渡さない。
-// 閲覧も操作も HOME_KEY が必要 (ルーター表示の VIEW_KEY とは別にする)。
+// 閲覧も操作もログインが必要 (auth.js)。
 // https://github.com/OpenWonderLabs/SwitchBotAPI (v1.1、1 日 10,000 回まで)
+import { checkLogin, corsHeaders } from "./auth.js";
+
 const API = "https://api.switch-bot.com/v1.1";
 const FILE = "home-devices.json"; // 機器番号を含むため公開しない
 const LIST_MS = 60 * 60_000;
 const MAX_DEVICES = 30;
-const CORS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, content-type",
-  "access-control-allow-methods": "GET, POST",
-};
 // 離れた場所から入れると危ない電熱器具は、名前で見分けて「切る」だけにする
 const HEAT = /ヒーター|ストーブ|こたつ|コタツ|炬燵|アイロン|毛布|カーペット|ケトル|(?<!ス)ポット|炊飯|コンロ|トースター|ドライヤー|暖房|heater|stove|kettle|toaster|\biron\b/i;
 
@@ -62,7 +59,7 @@ async function loadList(env) {
     all.slice(0, MAX_DEVICES).map(async (d) => ({
       ...d,
       // 機器番号は MAC アドレスなので、画面には別の番号を渡す
-      id: [...(await hmac(env.HOME_KEY, d.did))].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join(""),
+      id: [...(await hmac(env.LOGIN_KEY, d.did))].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join(""),
       name: String(d.name ?? "名前なし").slice(0, 40),
       canOn: !(d.kind === "plug" && HEAT.test(d.name ?? "")),
       on: null,
@@ -116,11 +113,12 @@ export async function home(request, env) {
   const reply = (status, body) =>
     new Response(body && JSON.stringify(body), {
       status,
-      headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      headers: { ...corsHeaders(env, "GET, POST"), "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
     });
   if (request.method === "OPTIONS") return reply(204, null);
-  if (!env.HOME_KEY || !env.SWITCHBOT_TOKEN || !env.SWITCHBOT_SECRET) return reply(503, { error: "setup" });
-  if (request.headers.get("authorization") !== `Bearer ${env.HOME_KEY}`) return reply(401, { error: "unauthorized" });
+  const login = await checkLogin(request, env);
+  if (login !== "ok") return reply(login === "setup" ? 503 : 401, { error: login });
+  if (!env.SWITCHBOT_TOKEN || !env.SWITCHBOT_SECRET) return reply(503, { error: "switchbot" });
 
   try {
     if (request.method === "GET") {

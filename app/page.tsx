@@ -9,6 +9,7 @@ import { Clock } from "@/components/Clock";
 import { HomePanel } from "@/components/HomePanel";
 import { Icon } from "@/components/Icon";
 import { usePower } from "@/components/PowerPanels";
+import { LogoutMenu } from "@/components/Login";
 import { Ticker } from "@/components/Ticker";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
@@ -123,6 +124,7 @@ export default function Home() {
           {speed?.down != null && <span className="nav-btn-val">↓{fmtValue(speed.down, "Mbps")} Mbps</span>}
         </Link>
         <AlertControl settings={alertSettings} update={updateAlertSettings} onTest={testAlert} onTestQuake={() => setTesting(true)} />
+        <LogoutMenu />
         <button
           className="fs-btn"
           onClick={() =>

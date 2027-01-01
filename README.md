@@ -11,7 +11,7 @@ PC の 1 画面に収まる、パーソナル情報のリアルタイムダッ�
 | 左上 | 日本標準時（和暦・世界時計付き）＋同期精度 | [NICT](https://jjy.nict.go.jp/) の時刻と端末時計のずれを補正（失敗時 Akamai → HTTP Date） | 表示: 毎秒 / 同期: 60 秒 |
 | 左下 | 今の電気料金（1kWh あたり）、次の 30 分、これから安い 3 時間 | 右上のグラフと同じ | 10 分 |
 | 右上 | 時間ごとの電気料金のグラフ（今日と、発表後は明日） | [Looopでんき](https://looop-denki.com/home/denkiforecast/)（スマートタイムONE） | 10 分 |
-| 右下 | 家電の操作（照明・プラグ。合言葉を登録した端末のみ） | [SwitchBot API](https://github.com/OpenWonderLabs/SwitchBotAPI)（[設定方法](cloudflare/README.md)） | 1 分〜 |
+| 右下 | 家電の操作（照明・プラグ。ログインした端末のみ） | [SwitchBot API](https://github.com/OpenWonderLabs/SwitchBotAPI)（[設定方法](cloudflare/README.md)） | 1 分〜 |
 | 下部 | 速報テロップ | Yahoo!ニュース RSS（主要・国内・国際） | 取得 5 分 / 画面 2 分 |
 
 - 時計は NTP と同じ方式（往復遅延の中点）で NICT との時刻差を求めて補正し、
@@ -35,7 +35,7 @@ PC の 1 画面に収まる、パーソナル情報のリアルタイムダッ�
 
 ## 自宅の Wi-Fi（`/router/`）
 
-ヘッダーの「Wi-Fi」ボタンから開く別ページです。稼働状況、ping値・ジッター・Mac の通信量のグラフ、電波ごとの接続端末を表示します（[設定方法](router/README.md)）。
+ヘッダーの「Wi-Fi」ボタンから開く別ページです。稼働状況、ping値・ジッター・Mac の通信量のグラフ、電波ごとの接続端末を表示します（[設定方法](router/README.md)）。見るにはログインが必要です。
 
 ## 回線スピードテスト（`/speedtest/`）
 

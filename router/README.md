@@ -5,16 +5,16 @@ BE450 → Mac (30 秒ごとに読み取り) → Cloudflare Worker → News Deskt
 ```
 
 表示するもの: 稼働状況 (正常 / 異常)、ping値・ジッター (宛先は Cloudflare DNS 1.1.1.1:443)、この Mac の通信量 (下り・上り)、接続端末の一覧 (名前・帯域)、直近 1 時間のグラフ。
-接続方式 (IPv4 / IPv6 の種類) も表示します。端末名は閲覧用の合言葉がないと見られません。MAC アドレスと IP アドレスは送りません。
+接続方式 (IPv4 / IPv6 の種類) も表示します。端末名はログインしないと見られません。MAC アドレスと IP アドレスは送りません。
 下り・上りは Mac 自身のカウンターから計算した約 30 秒間の平均で、家の中の機器どうしの通信も含みます。
 端末ごとの通信量は表示しません。BE450 (ファームウェア 1.4.1) は IPv6 の通信を端末ごとの通信量に数えないためです
 (90 MB のダウンロードで、IPv4 は 95.4 MB、IPv6 は 0.1 MB と集計されることを実機で確認)。
 
-## 1. Worker に合言葉を 2 つ登録する
+## 1. Worker に送信用の合言葉を登録する
 
 Cloudflare の画面で Workers & Pages → `newsdesktop-collector` → Settings → Variables and Secrets を開き、
-種類 **Secret** で `INGEST_TOKEN` (送信用) と `VIEW_KEY` (閲覧用) を追加します。
-それぞれ別の、長いランダムな文字列にしてください。
+種類 **Secret** で `INGEST_TOKEN` (送信用) を追加します。
+長いランダムな文字列にしてください。
 
 ## 2. Mac で設定する (この `router` フォルダで実行)
 
@@ -59,7 +59,7 @@ MAC アドレスは偽装できるため、自宅ルーターになりすます�
 
 ## 4. 画面で表示する
 
-News Desktop の「ネットワーク」欄で、「合言葉を入力」で `VIEW_KEY` を入力します
+News Desktop の上にある「Wi-Fi」を開き、ログインします ([ログインの設定](../cloudflare/README.md))
 (GitHub の変数 `DATA_BASE` を設定してデプロイした場合だけ表示されます)。
 
 ログは `~/.newsdesktop-router/agent.log` です。
