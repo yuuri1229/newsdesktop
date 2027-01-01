@@ -121,7 +121,7 @@ export function useMac() {
   // ページ側の既定のタイトルが後から入ることがあるので、値が届くたびに付け直す
   useEffect(() => {
     document.title = title;
-  }, [title, data]);
+  }, [title, data, problem]);
 
   const turn = useCallback((on: boolean) => {
     setEnabled(on);

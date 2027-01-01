@@ -10,7 +10,7 @@ Mac の Chrome で [`mac/`](mac/README.md) のプログラムにつなぐと、�
 | エリア | 内容 | データソース | 更新 |
 |---|---|---|---|
 | 左上 | 日本標準時（和暦・世界時計付き）＋同期精度 | [NICT](https://jjy.nict.go.jp/) の時刻と端末時計のずれを補正（失敗時 Akamai → HTTP Date） | 表示: 毎秒 / 同期: 60 秒 |
-| 右上 | Mac の稼働状況（状態の判定、CPU・メモリ・パケット・通信量・ディスクのグラフ、重いアプリ）。Mac の Chrome だけ | 同じ Mac で動く [`mac/mac_status.py`](mac/README.md)。外には送らない | 3 秒 |
+| 中央（一番大きい） | Mac の稼働状況（状態の判定、CPU・メモリ・パケット・通信量・ディスクのグラフ、重いアプリ）。Mac の Chrome だけ | 同じ Mac で動く [`mac/mac_status.py`](mac/README.md)。外には送らない | 3 秒 |
 | 左下 | 今の電気料金（1kWh あたり）、次の 30 分、これから安い 3 時間 | 右のグラフと同じ | 10 分 |
 | 右下 | 時間ごとの電気料金のグラフ（今日と、発表後は明日） | [Looopでんき](https://looop-denki.com/home/denkiforecast/)（スマートタイムONE） | 10 分 |
 | 下部 | 速報テロップ | Yahoo!ニュース RSS（主要・国内・国際） | 取得 5 分 / 画面 2 分 |

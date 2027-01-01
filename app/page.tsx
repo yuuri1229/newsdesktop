@@ -9,7 +9,7 @@ import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
 import { usePower } from "@/components/PowerPanels";
 import { Ticker } from "@/components/Ticker";
-import { MacHealth, MacPanel } from "@/components/MacPanel";
+import { MacCores, MacHealth, MacPanel } from "@/components/MacPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
 import { useMac, useOnMac } from "@/lib/mac";
@@ -131,7 +131,10 @@ export default function Home() {
       {onMac ? (
         <main className="console">
           <div className="console-top">
-            <Clock />
+            <div className="col">
+              <Clock />
+              <MacCores mac={mac} />
+            </div>
             <MacPanel mac={mac} />
           </div>
           <div className="console-bottom">

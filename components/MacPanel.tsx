@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { CHARTS, MacApps, MacCharts, Meter } from "@/components/MacCharts";
 import { bytes, diskLow, duration, judge, memory, type MacData, type useMac } from "@/lib/mac";
 
@@ -59,9 +59,31 @@ export function MacHealth({ mac, causes }: { mac: ReturnType<typeof useMac>; cau
   );
 }
 
+/** コアごとの使用率。時計の下に置く小さな縦棒 */
+export function MacCores({ mac }: { mac: ReturnType<typeof useMac> }) {
+  if (!mac.enabled || mac.problem || !mac.data?.cores.length) return null;
+  return (
+    <section className="panel mac-cores">
+      <header className="panel-head">
+        <h2>CPU のコア別</h2>
+        <span className="panel-sub">使用率 %</span>
+      </header>
+      <ul className="panel-body">
+        {mac.data.cores.map((v, i) => (
+          <li key={i} title={`コア ${i + 1}: ${v}%`}>
+            <span>{v}</span>
+            <span className="mac-col" aria-hidden="true">
+              <i style={{ height: `${v}%` }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function MacPanel({ mac }: { mac: ReturnType<typeof useMac> }) {
   const { enabled, data, problem } = mac;
-  const [byMem, setByMem] = useState(false);
   return (
     <section className="panel mac">
       <header className="panel-head">
@@ -75,22 +97,14 @@ export function MacPanel({ mac }: { mac: ReturnType<typeof useMac> }) {
         <MacGate mac={mac}>
           {(d) => (
             <div className="mac-board">
-              <MacCharts data={d} charts={[CHARTS.cpu, CHARTS.packets, CHARTS.disk, CHARTS.mem, CHARTS.traffic, CHARTS.lost]} spanMs={10 * 60_000} height={84} axis />
+              <MacCharts data={d} charts={[CHARTS.cpu, CHARTS.packets, CHARTS.disk, CHARTS.mem, CHARTS.traffic, CHARTS.lost]} spanMs={10 * 60_000} />
               <div className="mac-side">
-                <Meter label="ディスク" percent={100 - (d.disk.free / d.disk.total) * 100} text={`空き ${bytes(d.disk.free)}`} bad={diskLow(d)} />
-                {d.battery && <Meter label="電池" percent={d.battery.percent} text={`${d.battery.percent}%${d.battery.charging ? " 接続中" : ""}`} />}
-                <MacApps
-                  title={
-                    <>
-                      {byMem ? "メモリ" : "CPU"}を多く使うアプリ
-                      <button className="nav-btn" onClick={() => setByMem(!byMem)}>{byMem ? "CPU順" : "メモリ順"}にする</button>
-                    </>
-                  }
-                  list={byMem ? d.apps.byMem : d.apps.byCpu}
-                  value={byMem ? "mem" : "cpu"}
-                  show={byMem ? memory : (v) => `${v.toFixed(1)}%`}
-                  floor={byMem ? 1 : 10}
-                />
+                <div>
+                  <Meter label="ディスク" percent={100 - (d.disk.free / d.disk.total) * 100} text={`空き ${bytes(d.disk.free)}`} bad={diskLow(d)} />
+                  {d.battery && <Meter label="電池" percent={d.battery.percent} text={`${d.battery.percent}%${d.battery.charging ? " 接続中" : ""}`} />}
+                </div>
+                <MacApps title="CPUを多く使うアプリ" list={d.apps.byCpu} value="cpu" show={(v) => `${v.toFixed(1)}%`} floor={10} />
+                <MacApps title="メモリを多く使うアプリ" list={d.apps.byMem} value="mem" show={memory} floor={1} />
               </div>
             </div>
           )}

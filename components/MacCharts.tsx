@@ -1,11 +1,21 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { useWidth } from "@/components/speed/charts";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { bytes, count, GAP_MS, LIMITS, memory, type MacData, type MacPoint } from "@/lib/mac";
 
 const IN = "var(--series-1)";
 const OUT = "var(--series-2)";
+
+function useSize() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setSize({ width: Math.floor(e.contentRect.width), height: Math.floor(e.contentRect.height) }));
+    ro.observe(ref.current!);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
 
 type Line = { color: string; get: (p: MacPoint) => number | null };
 type Chart = {
@@ -101,8 +111,8 @@ function Value({ chart, at, sub }: { chart: Chart; at: MacPoint; sub?: ReactNode
 }
 
 /** 時間軸をそろえたグラフの束。どれかの上を指すと、全部が同じ時刻の値になる */
-export function MacCharts({ data, charts, spanMs, height, axis }: { data: MacData; charts: Chart[]; spanMs: number; height: number; axis?: boolean }) {
-  const [ref, width] = useWidth<HTMLDivElement>();
+export function MacCharts({ data, charts, spanMs }: { data: MacData; charts: Chart[]; spanMs: number }) {
+  const [ref, { width, height }] = useSize();
   const [picked, setPicked] = useState<number | null>(null);
   const end = data.history.at(-1)!.t;
   const points = data.history.filter((p) => p.t > end - spanMs);
@@ -122,7 +132,7 @@ export function MacCharts({ data, charts, spanMs, height, axis }: { data: MacDat
     const now = index < 0 ? points.length - 1 : index;
     setPicked(points[Math.min(points.length - 1, Math.max(0, now + step))].t);
   };
-  const plot = height - (axis ? 16 : 0);
+  const plot = height - 16;
   return (
     <div className="mac-charts" tabIndex={0} role="group" aria-label="グラフ。左右キーで時刻ごとの値を読む" onKeyDown={key} onBlur={() => setPicked(null)} onPointerLeave={() => setPicked(null)}>
       {charts.map((c, i) => {
@@ -133,8 +143,8 @@ export function MacCharts({ data, charts, spanMs, height, axis }: { data: MacDat
         const limit = c.limit;
         return (
           <div className="mac-chart" key={c.id}>
-            <Value chart={c} at={at} sub={c.id === "mem" ? `${memory(data.memory.total)}中` : picked !== null && axis ? clock(at.t, true) : undefined} />
-            <div ref={i === 0 ? ref : undefined}>
+            <Value chart={c} at={at} sub={c.id === "mem" ? `${memory(data.memory.total)}中` : picked !== null ? clock(at.t, true) : undefined} />
+            <div className="mac-plot" ref={i === 0 ? ref : undefined}>
               {width > 0 && (
                 <svg width={width} height={height} role="img" aria-label={`${c.label}の推移`} onPointerMove={move} onPointerDown={move}>
                   <line className="chart-grid" x1={0} x2={width} y1={y(top)} y2={y(top)} />
@@ -151,12 +161,8 @@ export function MacCharts({ data, charts, spanMs, height, axis }: { data: MacDat
                   <text className="chart-tick mac-top" x={2} y={y(top) - 3}>
                     {c.unit(top)}
                   </text>
-                  {axis && (
-                    <>
-                      <text className="chart-tick" x={2} y={height - 3}>{clock(from)}</text>
-                      <text className="chart-tick" x={width - 2} y={height - 3} textAnchor="end">{clock(end)}</text>
-                    </>
-                  )}
+                  <text className="chart-tick" x={2} y={height - 3}>{clock(from)}</text>
+                  <text className="chart-tick" x={width - 2} y={height - 3} textAnchor="end">{clock(end)}</text>
                 </svg>
               )}
             </div>

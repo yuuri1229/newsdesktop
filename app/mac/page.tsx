@@ -86,7 +86,7 @@ export default function MacPage() {
                     <span className="panel-sub">点線はしきい値。画面を開いている間だけ記録します</span>
                   </header>
                   <div className="panel-body">
-                    <MacCharts data={d} charts={Object.values(CHARTS)} spanMs={span} height={120} axis />
+                    <MacCharts data={d} charts={Object.values(CHARTS)} spanMs={span} />
                   </div>
                 </section>
                 <div className="mac-cols">
