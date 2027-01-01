@@ -26,3 +26,23 @@ GitHub の Settings → Secrets and variables → Actions → Variables に
 
 - Workers のログで CPU 時間超過が出ないか (無料枠は 1 回 10ms)
 - Yahoo!ニュースの取得が 403 で拒否される頻度
+
+## 家電の操作 (SwitchBot)
+
+```
+画面 (HOME_KEY を登録した端末) → Worker の /home → SwitchBot の公式 API → 照明・プラグ
+```
+
+Cloudflare の Workers & Pages → `newsdesktop-collector` → Settings → Variables and Secrets に、種類 **Secret** で 3 つ追加します。
+
+| 名前 | 値 |
+|---|---|
+| `SWITCHBOT_TOKEN` | SwitchBot アプリの「開発者向けオプション」にあるトークン |
+| `SWITCHBOT_SECRET` | 同じ画面のクライアントシークレット |
+| `HOME_KEY` | 家電操作の合言葉。ルーター表示の `VIEW_KEY` とは別の、長いランダムな文字列 |
+
+- 操作できるのは照明とプラグだけです。鍵・ガレージ・リレーなどは一覧にも出しません。
+- 名前に「ヒーター」「こたつ」「アイロン」などを含むプラグは、切ることだけができます。
+  名前で見分けているため、電熱器具をつないだプラグにはその名前を付けてください。
+- SwitchBot の鍵と機器番号は画面に渡しません。
+- 状態の読み直しは 1 分以上の間隔です。SwitchBot の上限 (1 日 10,000 回) を超えないよう、台数が多いほど間隔を空けます。

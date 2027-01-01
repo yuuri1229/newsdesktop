@@ -1,5 +1,6 @@
 // ニュースとトレンドを集めて R2 に置き、画面に JSON を返す Worker (試作)。
 import { NEWS_FILES, TRENDS_FILE } from "../../scripts/core.mjs";
+import { home } from "./home.js";
 import { routerStatus } from "./router.js";
 
 const FILES = new Set(Object.keys(NEWS_FILES));
@@ -23,6 +24,7 @@ export default {
 
   async fetch(request, env) {
     if (new URL(request.url).pathname === "/router-status.json") return routerStatus(request, env);
+    if (new URL(request.url).pathname === "/home") return home(request, env);
     if (request.method !== "GET") return new Response("method not allowed", { status: 405 });
     const file = new URL(request.url).pathname.slice(1);
     const headers = { "access-control-allow-origin": "*" };

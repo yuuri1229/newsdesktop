@@ -12,6 +12,7 @@ PC の 1 画面に収まる、パーソナル情報のリアルタイムダッ�
 | 左下 | 現在地の現在の天気・時間予報・週間予報 | [Open-Meteo](https://open-meteo.com/)（位置情報 → [BigDataCloud](https://www.bigdatacloud.com/) で地名化） | 5 分 |
 | 中央 | トレンド（検索の急上昇ワードを過去 12 時間分、検索数の多い順。関連ニュースと X の検索へのリンク付き） | [Google トレンド](https://trends.google.com/trending?geo=JP) | 取得 5 分 / 画面 1 分 |
 | 右 | 防災（現在地の警報・注意報、津波、最近の地震） | [気象庁](https://www.jma.go.jp/bosai/warning/)、[P2P地震情報](https://www.p2pquake.net/) | 警報 2 分 / 地震・津波 発表時と 1 分 |
+| 右下 | 家電の操作（照明・プラグ。合言葉を登録した端末のみ） | [SwitchBot API](https://github.com/OpenWonderLabs/SwitchBotAPI)（[設定方法](cloudflare/README.md)） | 1 分〜 |
 | 下部 | 速報テロップ | Yahoo!ニュース RSS（主要・国内・国際） | 取得 5 分 / 画面 2 分 |
 
 - 時計は NTP と同じ方式（往復遅延の中点）で NICT との時刻差を求めて補正し、

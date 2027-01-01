@@ -7,6 +7,7 @@ import { AlertControl, AlertPopups, notify } from "@/components/BreakingAlerts";
 import { DisasterPanel } from "@/components/DisasterPanel";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
+import { HomePanel } from "@/components/HomePanel";
 import { Icon } from "@/components/Icon";
 import { NetworkPanel } from "@/components/NetworkPanel";
 import { Ticker } from "@/components/Ticker";
@@ -140,6 +141,7 @@ export default function Home() {
         </div>
         <div className="col col-right">
           <DisasterPanel quakes={quakes} warnings={warnings} place={place} onShowMap={popup.show} />
+          <HomePanel />
         </div>
         <NetworkPanel />
       </main>
