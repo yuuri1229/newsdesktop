@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "News Desktop",
-  description: "国内・国外ニュース、日本標準時、天気、日経平均/TOPIX、地域ニュースをリアルタイム表示するダッシュボード",
+  description: "時間ごとの電気料金を見ながら、家電を操作できるダッシュボード",
 };
 
 export const viewport: Viewport = {

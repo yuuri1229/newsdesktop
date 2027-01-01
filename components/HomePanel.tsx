@@ -15,7 +15,7 @@ function Row({ d, busy, failed, send }: { d: HomeDevice; busy: boolean; failed?:
   };
   return (
     <li className={d.on && !d.problem ? "hm-on" : ""}>
-      <Icon name={d.kind === "light" ? "lightbulb" : "power"} size={22} />
+      <Icon name={d.kind === "light" ? "lightbulb" : "power"} size={34} />
       <span className="hm-name" title={d.name}>
         {d.name}
       </span>
@@ -92,21 +92,21 @@ export function HomePanel() {
           </button>
         </span>
       </header>
-      {key && (
-        <div className="panel-body">
-          {!devices ? (
-            <p className="hm-note">{problem ? "家電の一覧を取得できません" : "読み込み中…"}</p>
-          ) : !devices.length ? (
-            <p className="hm-note">操作できる照明・プラグがありません</p>
-          ) : (
-            <ul className="hm-list">
-              {devices.map((d) => (
-                <Row key={d.id} d={d} busy={!!busy[d.id]} failed={failed[d.id]} send={(a) => send(d.id, a)} />
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <div className="panel-body">
+        {!key ? (
+          <p className="hm-note">この端末で操作するには、右上の「合言葉を入力」を押してください</p>
+        ) : !devices ? (
+          <p className="hm-note">{problem ? "家電の一覧を取得できません" : "読み込み中…"}</p>
+        ) : !devices.length ? (
+          <p className="hm-note">操作できる照明・プラグがありません</p>
+        ) : (
+          <ul className="hm-list">
+            {devices.map((d) => (
+              <Row key={d.id} d={d} busy={!!busy[d.id]} failed={failed[d.id]} send={(a) => send(d.id, a)} />
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

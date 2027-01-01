@@ -4,18 +4,14 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { AlertControl, AlertPopups, notify } from "@/components/BreakingAlerts";
-import { DisasterPanel } from "@/components/DisasterPanel";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
 import { HomePanel } from "@/components/HomePanel";
 import { Icon } from "@/components/Icon";
-import { NetworkPanel } from "@/components/NetworkPanel";
+import { usePower } from "@/components/PowerPanels";
 import { Ticker } from "@/components/Ticker";
-import { TrendsPanel } from "@/components/TrendsPanel";
-import { WeatherPanel } from "@/components/WeatherPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
-import { useWarnings } from "@/lib/warnings";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
 import { fmtValue, useLatestSpeed } from "@/lib/speedtest";
 
@@ -27,6 +23,7 @@ const NEWS_INTERVAL = (Number(process.env.NEXT_PUBLIC_POLL_SECONDS) || 120) * 10
 
 export default function Home() {
   const place = usePlace();
+  const power = usePower();
   const domestic = usePolling(loadDomestic, NEWS_INTERVAL);
   const world = usePolling(loadWorld, NEWS_INTERVAL);
   const top = usePolling(loadTop, NEWS_INTERVAL);
@@ -72,9 +69,8 @@ export default function Home() {
     ]);
   };
 
-  // ---- 防災 ----
+  // ---- 地震の地図 ----
   const quakes = useQuakes();
-  const warnings = useWarnings(place);
   const [testing, setTesting] = useState(false);
   const popup = useQuakePopup(
     quakes.data,
@@ -134,16 +130,12 @@ export default function Home() {
       <main className="grid">
         <div className="col col-left">
           <Clock />
-          <WeatherPanel place={place} />
+          {power.nowPanel}
         </div>
-        <div className="col col-mid">
-          <TrendsPanel />
-        </div>
-        <div className="col col-right">
-          <DisasterPanel quakes={quakes} warnings={warnings} place={place} onShowMap={popup.show} />
+        <div className="col col-main">
+          {power.graph}
           <HomePanel />
         </div>
-        <NetworkPanel />
       </main>
 
       <Ticker items={tickerItems} />
