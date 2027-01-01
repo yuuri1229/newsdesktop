@@ -11,6 +11,8 @@ import { Icon } from "@/components/Icon";
 import { usePower } from "@/components/PowerPanels";
 import { LogoutMenu } from "@/components/Login";
 import { Ticker } from "@/components/Ticker";
+import { TransitPanel } from "@/components/TransitPanel";
+import { WeatherPanel } from "@/components/WeatherPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
@@ -139,6 +141,10 @@ export default function Home() {
         <div className="col col-left">
           <Clock />
           {power.nowPanel}
+        </div>
+        <div className="col col-mid">
+          <WeatherPanel place={place} />
+          <TransitPanel place={place} />
         </div>
         <div className="col col-main">
           {power.graph}

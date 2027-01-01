@@ -12,6 +12,9 @@ export type SyncSource = "NICT" | "Akamai" | "HTTP Date";
 
 type Sample = { offset: number; rtt: number; resolution: number; source: SyncSource; at: number };
 
+/** 取得先ごとの最新の計測結果。rtt が null ならつながらない */
+export type SourceCheck = { source: SyncSource; rtt: number | null; at: number };
+
 export type TimeSync = {
   status: "syncing" | "synced" | "failed";
   source: SyncSource | null;
@@ -25,12 +28,18 @@ export type TimeSync = {
   jitter: number;
   samples: number;
   lastSync: number | null;
+  /** 通信遅延の記録 (直近 1 時間) */
+  history: { at: number; rtt: number; source: SyncSource }[];
+  sources: SourceCheck[];
 };
 
 const mono = () => performance.timeOrigin + performance.now();
 const WINDOW = 8;
 const INITIAL_SAMPLES = 4;
 const INTERVAL_MS = 60_000;
+/** 使っていない取得先も、この間隔で遅延を測る */
+const CHECK_MS = 10 * 60_000;
+const HISTORY_MS = 60 * 60_000;
 
 // ---- 時刻ソース ----
 
@@ -95,12 +104,14 @@ async function httpDate(): Promise<Sample> {
   return { offset: d + 500 - (t0 + t1) / 2, rtt: t1 - t0, resolution: 500, source: "HTTP Date", at: t1 };
 }
 
+const SOURCES: [SyncSource, () => Promise<Sample>][] = [
+  ["NICT", nict],
+  ["Akamai", akamai],
+  ["HTTP Date", httpDate],
+];
+
 async function sample(preferred: SyncSource | null): Promise<Sample> {
-  const all: [SyncSource, () => Promise<Sample>][] = [
-    ["NICT", nict],
-    ["Akamai", akamai],
-    ["HTTP Date", httpDate],
-  ];
+  const all = SOURCES;
   // 一度成功したソースから試す
   const order = preferred ? [...all.filter(([n]) => n === preferred), ...all.filter(([n]) => n !== preferred)] : all;
   let err: unknown;
@@ -114,7 +125,7 @@ async function sample(preferred: SyncSource | null): Promise<Sample> {
   throw err;
 }
 
-function summarize(samples: Sample[]): Omit<TimeSync, "status" | "lastSync"> {
+function summarize(samples: Sample[]): Omit<TimeSync, "status" | "lastSync" | "history" | "sources"> {
   const best = samples.reduce((a, b) => (b.rtt < a.rtt ? b : a));
   const same = samples.filter((s) => s.source === best.source);
   const jitter =
@@ -140,6 +151,8 @@ const INITIAL: TimeSync = {
   jitter: 0,
   samples: 0,
   lastSync: null,
+  history: [],
+  sources: [],
 };
 
 export function useTimeSync(): TimeSync {
@@ -150,6 +163,45 @@ export function useTimeSync(): TimeSync {
     let cancelled = false;
     let busy = false;
 
+    const checked = (list: SourceCheck[], c: SourceCheck) => [...list.filter((x) => x.source !== c.source), c];
+    /** 計測を時刻合わせに使い、遅延の記録に加える */
+    // 最初の計測は接続の準備を含んで遅いので、記録せず、次が取れたら捨てる
+    let cold = false;
+    const adopt = (s: Sample) => {
+      const first = !samples.current.length;
+      samples.current = [...(cold ? [] : samples.current), s].slice(-WINDOW);
+      cold = first;
+      const at = Date.now();
+      setState((p) => ({
+        status: "synced",
+        lastSync: at,
+        ...summarize(samples.current),
+        history: (first ? p.history : [...p.history, { at, rtt: s.rtt, source: s.source }]).filter((h) => h.at > at - HISTORY_MS),
+        sources: checked(p.sources, { source: s.source, rtt: s.rtt, at }),
+      }));
+    };
+    /** 使っていない取得先の遅延も測る。NICT に戻れるときは戻る */
+    const checkOthers = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        for (const [name, fn] of SOURCES) {
+          if (cancelled || samples.current.at(-1)?.source === name) continue;
+          // 1 回目は接続の準備を含むので 2 回目を使う
+          const warm = await fn().catch(() => null);
+          const s = warm && ((await fn().catch(() => null)) ?? warm);
+          if (cancelled) return;
+          if (s && name === "NICT") {
+            samples.current = [];
+            adopt(warm!);
+            adopt(s);
+          } else setState((p) => ({ ...p, sources: checked(p.sources, { source: name, rtt: s?.rtt ?? null, at: Date.now() }) }));
+        }
+      } finally {
+        busy = false;
+      }
+    };
+
     const take = async (n: number) => {
       if (busy) return;
       busy = true;
@@ -157,8 +209,7 @@ export function useTimeSync(): TimeSync {
         for (let i = 0; i < n && !cancelled; i++) {
           try {
             const s = await sample(samples.current.at(-1)?.source ?? null);
-            samples.current = [...samples.current, s].slice(-WINDOW);
-            if (!cancelled) setState({ status: "synced", lastSync: Date.now(), ...summarize(samples.current) });
+            if (!cancelled) adopt(s);
           } catch {
             if (!cancelled && !samples.current.length) setState((p) => ({ ...p, status: "failed" }));
           }
@@ -169,8 +220,9 @@ export function useTimeSync(): TimeSync {
       }
     };
 
-    take(INITIAL_SAMPLES);
+    take(INITIAL_SAMPLES).then(checkOthers);
     const id = setInterval(() => take(1), INTERVAL_MS);
+    const checkId = setInterval(checkOthers, CHECK_MS);
     // スリープ復帰などで単調時計が止まっていた可能性があるので取り直す
     const onVisible = () => {
       if (document.visibilityState === "visible") {
@@ -182,6 +234,7 @@ export function useTimeSync(): TimeSync {
     return () => {
       cancelled = true;
       clearInterval(id);
+      clearInterval(checkId);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
