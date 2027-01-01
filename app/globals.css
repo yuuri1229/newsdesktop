@@ -13,8 +13,6 @@
   --spark: #2563eb;
   --sat: #2563eb;
   --sun: #d1343f;
-  --ticker-bg: #15191f;
-  --ticker-ink: #f3f4f6;
   /* グラフ・評価 (系列色と状態色は用途を分ける) */
   --series-1: #2a78d6;
   --series-2: #eb6834;
@@ -41,8 +39,6 @@
     --spark: #5b9dff;
     --sat: #6aa8ff;
     --sun: #ff7a84;
-    --ticker-bg: #1b0f12;
-    --ticker-ink: #f3f4f6;
     --series-1: #3987e5;
     --series-2: #d95926;
       --grid: #262d38;
@@ -310,7 +306,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .console .pw-graph .panel-head { padding-block: 4px; }
 .console .pw-graph .panel-body { padding-block: 2px 4px; }
 .console .pw-days, .console .pw-day, .console .pw-plot { min-height: 0; }
-.mac-cores { flex: 1 1 0; min-height: 124px !important; }
+.mac-cores { flex: 1 1 0; min-height: 106px !important; }
 .mac-cores ul { list-style: none; margin: 0; display: flex; gap: 5px; overflow: hidden; }
 .mac-cores li { flex: 1 1 0; max-width: 40px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .mac-col { flex: 1; width: 100%; min-height: 40px; position: relative; border-radius: 2px; background: var(--line); }
@@ -376,16 +372,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mac-start .nav-btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .mac-start a { color: var(--accent); text-decoration: underline; }
 
-/* ---- 速報テロップ ---- */
-.ticker { display: flex; align-items: stretch; height: 36px; background: var(--ticker-bg); color: var(--ticker-ink); overflow: hidden; }
-.ticker-tag { flex: none; display: grid; place-items: center; padding: 0 14px; background: var(--new); color: #fff; font-weight: 800; letter-spacing: 0.1em; font-size: 13px; }
-.ticker-track { flex: 1; overflow: hidden; display: flex; align-items: center; }
-.ticker-move { display: flex; white-space: nowrap; animation: ticker linear infinite; }
-.ticker-move:hover { animation-play-state: paused; }
-.ticker-move a { margin-right: 48px; font-size: 14px; }
-.ticker-move time { color: #ffb3b8; margin-right: 8px; font-variant-numeric: tabular-nums; font-size: 12px; }
-@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker-move { animation: none; } }
+/* ---- 株価 ---- */
+.ticker { display: flex; align-items: stretch; height: 78px; background: var(--panel); border-top: 1px solid var(--line); }
+.ticker-tag { flex: none; display: grid; place-items: center; padding: 0 14px; background: var(--panel-2); border-right: 3px solid var(--accent); font-weight: 800; letter-spacing: 0.1em; font-size: 13px; }
+.ticker iframe { flex: 1; min-width: 0; border: 0; }
+.ticker p { margin: auto 14px; font-size: 13px; color: var(--muted); }
 
 /* ---- 速報通知 ---- */
 .alert-ctl { position: relative; }

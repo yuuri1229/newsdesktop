@@ -13,7 +13,7 @@ Mac の Chrome で [`mac/`](mac/README.md) のプログラムにつなぐと、�
 | 中央（一番大きい） | Mac の稼働状況（状態の判定、CPU・メモリ・パケット・通信量・ディスクのグラフ、重いアプリ）。Mac の Chrome だけ | 同じ Mac で動く [`mac/mac_status.py`](mac/README.md)。外には送らない | 3 秒 |
 | 左下 | 今の電気料金（1kWh あたり）、次の 30 分、これから安い 3 時間 | 右のグラフと同じ | 10 分 |
 | 右下 | 時間ごとの電気料金のグラフ（今日と、発表後は明日） | [Looopでんき](https://looop-denki.com/home/denkiforecast/)（スマートタイムONE） | 10 分 |
-| 下部 | 速報テロップ | Yahoo!ニュース RSS（主要・国内・国際） | 取得 5 分 / 画面 2 分 |
+| 下部 | 株価（日経225・米国の指数と主要株・ドル円）。東証の個別株と TOPIX は提供元の制限で出せない | [TradingView](https://jp.tradingview.com/) の公式の部品を `cloudflare/collector/ticker.js` から表示。株は遅れあり | 自動 |
 
 - 時計は NTP と同じ方式（往復遅延の中点）で NICT との時刻差を求めて補正し、
   「誤差 ±x.xx秒」（= 往復遅延/2 + 時刻分解能 + 表示遅延）、端末時計のずれ、通信遅延（RTT）、
@@ -74,7 +74,7 @@ npm run build   # 静的ファイルを out/ に出力
 > Pages の `github-pages` 環境は既定でデフォルトブランチからのデプロイのみ許可されます。
 > 別ブランチから公開する場合は Settings → Environments → github-pages で許可ブランチを追加してください。
 
-### ニュース・株価データの取得方法
+### ニュースの取得方法（速報通知用）
 
 GitHub Pages は静的ホスティングのため、ブラウザから直接取得できない（CORS 非対応の）
 Yahoo!ニュースの RSS は、`.github/workflows/collect.yml` が **5 分ごと**に

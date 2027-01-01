@@ -32,16 +32,6 @@ export default function Home() {
   const top = usePolling(loadTop, NEWS_INTERVAL);
   const speed = useLatestSpeed();
 
-  const tickerItems = useMemo(
-    () =>
-      [...(top.data?.data ?? []), ...(domestic.data?.data ?? []), ...(world.data?.data ?? [])]
-        .filter((it, i, arr) => arr.findIndex((x) => x.title === it.title) === i)
-        .sort(
-        (a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0),
-      ),
-    [top.data, domestic.data, world.data],
-  );
-
   // ---- 速報通知 ----
   const [alertSettings, updateAlertSettings] = useAlertSettings();
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -152,7 +142,7 @@ export default function Home() {
         </main>
       )}
 
-      <Ticker items={tickerItems} />
+      <Ticker />
       <AlertPopups alerts={alerts} onDismiss={(id) => setAlerts((prev) => prev.filter((a) => a.id !== id))} />
       {shown && (
         <QuakePopup
