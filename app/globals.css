@@ -1,12 +1,12 @@
 :root {
-  --bg: #f3f4f6;
+  --bg: #e9edf0;
   --panel: #ffffff;
   --panel-2: #f7f8fa;
   --line: #e3e6eb;
   --ink: #15191f;
   --ink-2: #4a5260;
   --muted: #7b8494;
-  --accent: #2563eb;
+  --accent: #0f766e;
   --up: #0f8a4f;
   --down: #d1343f;
   --new: #d1343f;
@@ -27,14 +27,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b0e13;
-    --panel: #141920;
-    --panel-2: #1a2029;
+    --bg: #07090c;
+    --panel: #10151b;
+    --panel-2: #171d25;
     --line: #262d38;
     --ink: #e8ebf0;
     --ink-2: #b3bbc7;
     --muted: #7a8494;
-    --accent: #5b9dff;
+    --accent: #2dd4bf;
     --up: #34c77b;
     --down: #ff6470;
     --new: #ff5a66;
@@ -84,10 +84,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--panel);
 }
 .topbar h1 { font-size: 16px; margin: 0; letter-spacing: 0.04em; }
-.logo { color: var(--accent); }
 .live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--down); letter-spacing: 0.1em; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--down); animation: pulse 1.6s infinite; }
 @keyframes pulse { 50% { opacity: 0.25; } }
+.logo { color: var(--accent); font-family: ui-monospace, Menlo, Consolas, monospace; }
 .icon { flex: none; display: inline-block; vertical-align: middle; }
 .topbar-loc { color: var(--ink-2); font-size: 13px; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
 .topbar-loc .icon { color: var(--muted); }
@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(290px, 22fr) minmax(0, 32fr) minmax(0, 36fr);
+  grid-template-columns: minmax(300px, 28fr) minmax(0, 72fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 10px;
   padding: 10px;
@@ -229,7 +229,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -240,8 +240,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: 10px;
   padding: 8px 12px 6px;
   border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
 }
-.panel-head h2 { font-size: 14px; margin: 0; white-space: nowrap; }
+.panel-head h2 { font-size: 13px; margin: 0; white-space: nowrap; letter-spacing: 0.04em; padding-left: 8px; border-left: 3px solid var(--accent); line-height: 1.2; }
 .panel-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .panel-status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .panel-status .err { color: var(--down); }
@@ -293,60 +294,70 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .world div { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); }
 .world b { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-/* ---- 天気 ---- */
-.wx { flex: 0 1 auto; }
-.wx-now { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
-.wx-icon { font-size: 46px; line-height: 1.1; }
-.wx-temp { margin: 0; font-size: 18px; white-space: nowrap; }
-.wx-temp b { font-size: 42px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.wx-temp small { margin-left: 8px; font-size: 15px; }
-.wx-now dl { margin: 0 0 0 auto; display: grid; grid-template-columns: auto auto; gap: 1px 16px; font-size: 13px; }
-.wx-now dl div { display: flex; gap: 8px; white-space: nowrap; }
-.wx-now dt { color: var(--muted); }
-.wx-now dd { margin: 0; font-variant-numeric: tabular-nums; }
-.wx-ahead { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-.wx-ahead p { margin: 0 0 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.wx-ahead > div { outline: none; touch-action: pan-y; }
-.wx-ahead > div:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wx-ahead svg { display: block; }
-.wx-key { display: inline-block; width: 12px; margin-right: 5px; vertical-align: middle; }
-.wx-key.temp { height: 3px; background: var(--series-2); }
-.wx-key.pop { height: 10px; border-radius: 2px; background: var(--series-1); }
-.wx-mark { fill: var(--ink); font-size: 12px; font-weight: 700; }
-.wx-week { list-style: none; margin: 8px 0 6px; padding: 8px 0 0; border-top: 1px solid var(--line); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
-.wx-week li { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.wx-week b { font-size: 14px; }
-.wx-week small { color: var(--ink-2); white-space: nowrap; font-size: 11px; }
-.wx-week .sun { color: var(--sun); }
-.wx-week .sat { color: var(--sat); }
-.wx-sm { font-size: 20px; line-height: 1.2; }
-.wx-range { position: relative; width: 8px; height: 44px; margin: 2px 0; border-radius: 4px; background: var(--grid); }
-.wx-range i { position: absolute; left: 0; right: 0; min-height: 4px; border-radius: 4px; background: var(--series-2); }
-
-/* ---- 近くの電車 ---- */
-.tr { flex: 1 1 0; }
-.tr-sum > div { display: flex; gap: 2px; height: 10px; }
-.tr-sum i { display: block; border-radius: 2px; background: var(--axis); }
-.tr-sum .good { background: var(--good); }
-.tr-sum .bad { background: var(--critical); }
-.tr-sum p { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--ink-2); }
-.tr-sum p i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; }
-.tr-sum b { color: var(--ink); }
-.tr-list { list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); gap: 0 16px; }
-.tr-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.tr-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tr-line b { font-size: 15px; }
-.tr-line small, .tr-near { font-size: 12px; color: var(--muted); }
-.tr-near { grid-area: 2 / 1; }
-.tr-state, .tr-link { grid-area: 1 / 2 / 3 / 3; font-size: 13px; padding: 4px 12px; border-radius: 14px; white-space: nowrap; }
-.tr-state { --c: var(--muted); font-weight: 700; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
-.tr-state.ok { --c: var(--good); }
-.tr-state.delay { --c: var(--warn); }
-.tr-state.stop { --c: var(--critical); }
-.tr-link { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-2); }
-.tr-detail { grid-column: 1 / 3; font-size: 13px; margin-top: 4px; }
-.tr-bar { display: block; height: 8px; margin-bottom: 4px; border-radius: 2px; background: var(--line); }
-.tr-bar i { display: block; height: 100%; border-radius: 2px; background: var(--warn); }
+/* ---- この Mac ---- */
+.console { display: grid; grid-template-rows: max-content minmax(344px, 1fr); gap: 10px; padding: 10px; min-height: 0; overflow-y: auto; }
+.console-top { display: grid; grid-template-columns: minmax(290px, 23fr) minmax(0, 77fr); gap: 10px; min-height: 0; }
+.console-bottom { display: grid; grid-template-columns: minmax(290px, 23fr) minmax(0, 77fr); gap: 10px; min-height: 0; }
+.console-bottom > * { min-height: 0; }
+.console .clock-time { font-size: clamp(44px, 4.4vw, 76px); }
+.mac-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 27%); gap: 18px; height: 100%; }
+.mac-board .mac-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; align-content: space-evenly; }
+.mac-board .mac-chart { display: block; border: 0; padding: 0; }
+.mac-board .mac-value { min-height: 50px; }
+.mac-side { border-left: 1px solid var(--line); padding-left: 16px; }
+.mac-health { --c: var(--good); display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; }
+.mac-health b { flex: none; padding: 3px 14px; border-radius: 4px; font-size: 15px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
+.mac-health.warn { --c: var(--warn); }
+.mac-health.bad { --c: var(--critical); }
+.mac-health.bad b { background: var(--c); color: #fff; }
+.mac-health.down { --c: var(--muted); }
+.mac-charts { outline: none; }
+.mac-charts:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.mac-charts svg { display: block; touch-action: pan-y; }
+.mac-chart { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.mac-value { font-size: 12px; line-height: 1.3; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mac-value h3, .mac-value p { margin: 0; font-size: 12px; }
+.mac-value small { color: var(--muted); font-weight: 400; }
+.mac-value b { font-size: 13px; color: var(--ink); }
+.mac-value .mac-one b { font-size: 20px; }
+.mac-key { display: inline-block; width: 10px; height: 3px; margin-right: 5px; vertical-align: middle; }
+.mac-limit { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.mac-top { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+.mac-apps h3 { margin: 8px 0 2px; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+.mac-apps h3 button { margin-left: auto; }
+.mac-apps ul, .mac-events { list-style: none; margin: 0; padding: 0; }
+.mac-apps li, .mac-meter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.2em; gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.mac-meter { grid-template-columns: 4.2em minmax(0, 1fr) auto; }
+.mac-meter span:last-child { min-width: 3.5em; }
+.mac-apps li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mac-apps li span:last-child, .mac-meter span:last-child { text-align: right; white-space: nowrap; }
+.mac-bar { height: 10px; border-radius: 2px; background: var(--line); }
+.mac-bar i { display: block; height: 100%; border-radius: 2px; background: var(--series-1); }
+.mac-meter.bad .mac-bar i { background: var(--critical); }
+.mac-page { display: flex; flex-direction: column; gap: 12px; }
+.mac-page .panel { flex: none; }
+.mac-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.mac-head dl { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mac-head dt { font-size: 11px; color: var(--muted); }
+.mac-head dd { margin: 0; }
+.mac-head > span { margin-left: auto; display: flex; gap: 6px; }
+.mac-head [aria-pressed="true"] { border-color: var(--accent); font-weight: 700; }
+.mac-big .mac-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
+.mac-big .mac-chart { display: block; border: 0; padding: 0; }
+.mac-big .mac-value { min-height: 42px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0 14px; }
+.mac-big .mac-value h3 { flex: 1 0 100%; font-size: 14px; }
+.mac-big .mac-value b { font-size: 16px; }
+.mac-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.mac-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.mac-events li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; padding: 5px 0 5px 8px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--axis); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mac-events li.on { border-left-color: var(--critical); }
+.mac-events li span:last-child { grid-column: 2; color: var(--ink-2); }
+@media (max-width: 1000px) { .mac-big .mac-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mac-start { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px 0; font-size: 13px; }
+.mac-start p, .mac-start ol { margin: 0; }
+.mac-start ol { padding-left: 1.5em; }
+.mac-start .nav-btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.mac-start a { color: var(--accent); text-decoration: underline; }
 
 /* ---- 速報テロップ ---- */
 .ticker { display: flex; align-items: stretch; height: 36px; background: var(--ticker-bg); color: var(--ticker-ink); overflow: hidden; }
@@ -397,10 +408,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes alert-timer { to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
 
-/* ---- タブレット縦向き (iPad): 上に時計と今の料金、下に天気・電車とグラフ ---- */
+/* ---- タブレット縦向き (iPad): 上に時計と今の料金、下にグラフ ---- */
 @media (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); }
-  .col-left { flex-direction: row; grid-column: 1 / 3; }
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .col-left { flex-direction: row; }
   .col-left > * { flex: 1 1 0; }
 }
 
@@ -420,6 +431,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .col > .panel { max-height: none; flex: none; }
   .pw-day { min-height: 230px; flex-basis: 100%; }
   .ticker { position: sticky; bottom: 0; }
+}
+
+@media (max-width: 1099px) {
+  .console { grid-template-rows: none; }
+  .console .panel, .console .panel-body, .console .col { flex: none; overflow: visible; }
+  .console > *, .console-bottom > * { min-height: max-content; }
+  .console-top, .console-bottom { grid-template-columns: minmax(0, 1fr); }
+  .mac-board, .mac-board .mac-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---- ページ間リンク ---- */

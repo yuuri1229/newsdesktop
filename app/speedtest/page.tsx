@@ -176,7 +176,7 @@ export default function SpeedTestPage() {
           <Icon name="arrow_back" size={16} /> デスクトップ
         </Link>
         <h1>
-          <span className="logo">◆</span> 回線スピードテスト
+          <span className="logo">&gt;_</span> 回線スピードテスト
         </h1>
         {running && (
           <span className="live">
