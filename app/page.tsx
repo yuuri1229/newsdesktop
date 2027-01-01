@@ -4,17 +4,15 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { AlertControl, AlertPopups, notify } from "@/components/BreakingAlerts";
-import { DisasterPanel } from "@/components/DisasterPanel";
 import { unlockAudio, useAlertSettings, useBreakingDetector, type Alert } from "@/lib/alerts";
 import { Clock } from "@/components/Clock";
 import { Icon } from "@/components/Icon";
-import { NetworkPanel } from "@/components/NetworkPanel";
+import { usePower } from "@/components/PowerPanels";
 import { Ticker } from "@/components/Ticker";
-import { TrendsPanel } from "@/components/TrendsPanel";
-import { WeatherPanel } from "@/components/WeatherPanel";
+import { MacCores, MacHealth, MacPanel } from "@/components/MacPanel";
 import { usePlace, usePolling } from "@/lib/hooks";
 import { sampleQuake, scaleLabel, TSUNAMI, useQuakePopup, useQuakes } from "@/lib/quake";
-import { useWarnings } from "@/lib/warnings";
+import { useMac, useOnMac } from "@/lib/mac";
 import { loadDomestic, loadTop, loadWorld } from "@/lib/rss";
 import { fmtValue, useLatestSpeed } from "@/lib/speedtest";
 
@@ -26,20 +24,13 @@ const NEWS_INTERVAL = (Number(process.env.NEXT_PUBLIC_POLL_SECONDS) || 120) * 10
 
 export default function Home() {
   const place = usePlace();
+  const power = usePower();
+  const onMac = useOnMac();
+  const mac = useMac();
   const domestic = usePolling(loadDomestic, NEWS_INTERVAL);
   const world = usePolling(loadWorld, NEWS_INTERVAL);
   const top = usePolling(loadTop, NEWS_INTERVAL);
   const speed = useLatestSpeed();
-
-  const tickerItems = useMemo(
-    () =>
-      [...(top.data?.data ?? []), ...(domestic.data?.data ?? []), ...(world.data?.data ?? [])]
-        .filter((it, i, arr) => arr.findIndex((x) => x.title === it.title) === i)
-        .sort(
-        (a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0),
-      ),
-    [top.data, domestic.data, world.data],
-  );
 
   // ---- 速報通知 ----
   const [alertSettings, updateAlertSettings] = useAlertSettings();
@@ -66,14 +57,13 @@ export default function Home() {
         title: "【テスト】速報通知のテストです。新しい速報が入るとこのように表示されます",
         link: "#",
         date: new Date(),
-        source: "News Desktop",
+        source: "Mac Console",
       },
     ]);
   };
 
-  // ---- 防災 ----
+  // ---- 地震の地図 ----
   const quakes = useQuakes();
-  const warnings = useWarnings(place);
   const [testing, setTesting] = useState(false);
   const popup = useQuakePopup(
     quakes.data,
@@ -105,11 +95,9 @@ export default function Home() {
     <div className="app">
       <header className="topbar">
         <h1>
-          <span className="logo">◆</span> News Desktop
+          <span className="logo">&gt;_</span> {mac.title}
         </h1>
-        <span className="live">
-          <span className="dot" /> LIVE
-        </span>
+        {onMac && <MacHealth mac={mac} causes />}
         <span className="topbar-loc">
           <Icon name="location_on" size={16} className={place.status === "gps" ? "loc-on" : ""} />
           {[place.pref, place.city].filter(Boolean).join(" ")}
@@ -130,21 +118,31 @@ export default function Home() {
         </button>
       </header>
 
-      <main className="grid">
-        <div className="col col-left">
-          <Clock />
-          <WeatherPanel place={place} />
-        </div>
-        <div className="col col-mid">
-          <TrendsPanel />
-        </div>
-        <div className="col col-right">
-          <DisasterPanel quakes={quakes} warnings={warnings} place={place} onShowMap={popup.show} />
-        </div>
-        <NetworkPanel />
-      </main>
+      {onMac ? (
+        <main className="console">
+          <div className="console-top">
+            <div className="col">
+              <Clock />
+              <MacCores mac={mac} />
+            </div>
+            <MacPanel mac={mac} />
+          </div>
+          <div className="console-bottom">
+            {power.nowPanel}
+            {power.graph}
+          </div>
+        </main>
+      ) : (
+        <main className="grid">
+          <div className="col col-left">
+            <Clock />
+            {power.nowPanel}
+          </div>
+          <div className="col">{power.graph}</div>
+        </main>
+      )}
 
-      <Ticker items={tickerItems} />
+      <Ticker />
       <AlertPopups alerts={alerts} onDismiss={(id) => setAlerts((prev) => prev.filter((a) => a.id !== id))} />
       {shown && (
         <QuakePopup

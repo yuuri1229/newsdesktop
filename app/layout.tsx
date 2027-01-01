@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "News Desktop",
-  description: "国内・国外ニュース、日本標準時、天気、日経平均/TOPIX、地域ニュースをリアルタイム表示するダッシュボード",
+  title: "Mac Console",
+  description: "Mac の稼働状況・日本標準時・時間ごとの電気料金をまとめて見るダッシュボード",
 };
 
 export const viewport: Viewport = {
